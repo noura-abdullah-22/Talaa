@@ -1,11 +1,10 @@
 import SwiftUI
 import Playgrounds
-import SwiftUI
 import Charts   // يتطلب iOS 17 أو أحدث
 
 // MARK: - Colors
 extension Color {
-    static let appBackground = Color(red: 0.969, green: 0.976, blue: 0.965)   // #F7F9F6
+  
     static let darkGreen     = Color(red: 0.137, green: 0.267, blue: 0.169)   // #23442B
     static let foodOlive     = Color(red: 0.663, green: 0.710, blue: 0.455)   // #A9B574
     static let cardLight     = Color(red: 0.608, green: 0.757, blue: 0.553)   // #9BC18D
