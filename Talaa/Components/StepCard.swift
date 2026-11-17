@@ -5,7 +5,8 @@ struct StepCard: View {
     let title: String
     var details: [String] = []
     var icon: String? = nil
-
+    var image: String? = nil
+    
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             // دائرة الرقم
@@ -29,11 +30,17 @@ struct StepCard: View {
             Spacer()
 
             // الأيقونة
-            if let icon {
+            if let image {
+                Image(image)
+                    .resizable()
+                    .frame(width: 32, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            } else if let icon {
                 Image(systemName: icon)
                     .font(.system(size: 20))
                     .foregroundStyle(Color.appPrimary)
             }
+            
         }
         .padding(16)
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
