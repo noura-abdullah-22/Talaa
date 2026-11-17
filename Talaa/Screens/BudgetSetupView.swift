@@ -180,17 +180,9 @@ struct BudgetSetupView: View {
                         .background(green)
                         .clipShape(Capsule())
                 }
-                .padding(.bottom, 48)
+                .padding(.bottom, 60)
 
-                HStack(spacing: 8) {
-                    Circle().fill(Color.gray.opacity(0.5))
-                    Circle().fill(Color.gray.opacity(0.5))
-                    Circle().fill(olive)
-                    Circle().fill(Color.gray.opacity(0.5))
-                }
-                .frame(height: 8)
-                .fixedSize()
-                .padding(.bottom, 16)
+               
             }
             .padding(.horizontal, 16)
             .foregroundColor(olive)
