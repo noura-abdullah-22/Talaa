@@ -1,50 +1,90 @@
+
+
+
 import SwiftUI
 
 struct ContentView: View {
-    // يتذكر إذا المستخدم خلّص الأونبوردنق، حتى لو سكّر التطبيق
-    @AppStorage("didFinishOnboarding") private var didFinishOnboarding = false
     @State private var showSplash = true
+    @State private var selectedTab = 1
 
     var body: some View {
         ZStack {
             if showSplash {
-                SplashView()
+                WelcomeView()
                     .transition(.opacity)
-            } else if !didFinishOnboarding {
-                OnboardingView {
-                    didFinishOnboarding = true
+            } else {
+                VStack(spacing: 0) {
+                    Group {
+                        switch selectedTab {
+                        case 0:
+                            placeholder("الرئيسية")
+                        case 2:
+                            placeholder("السجل")
+                        default:
+                            PalmView()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    bottomTabs
                 }
                 .transition(.opacity)
-            } else {
-                MainTabView()
-                    .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 0.4), value: showSplash)
-        .animation(.easeInOut(duration: 0.4), value: didFinishOnboarding)
+        .environment(\.layoutDirection, .rightToLeft)
         .task {
-            // الشعار يظهر ثانية ونص وبعدين يختفي
-            try? await Task.sleep(for: .seconds(1.5))
-            showSplash = false
+            guard showSplash else { return }
+            try? await Task.sleep(for: .seconds(3.2))
+
+            withAnimation(.easeInOut(duration: 0.4)) {
+                showSplash = false
+            }
         }
     }
-}
 
-struct MainTabView: View {
-    var body: some View {
-        TabView {
-            Tab("الرئيسية", systemImage: "house") {
-                Text("الرئيسية")
-            }
-            Tab("الأهداف", systemImage: "target") {
-                PalmView()
-            }
-            Tab("السجل", systemImage: "list.bullet") {
-                Text("السجل")
-            }
+    private var bottomTabs: some View {
+        HStack(spacing: 0) {
+            tab("الرئيسية", icon: "house", index: 0)
+            tab("الأهداف", icon: "scope", index: 1)
+            tab("السجل", icon: "clock.arrow.circlepath", index: 2)
         }
-        .tint(Color.appPrimary)
-        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 13)
+        .background(.white)
+        .clipShape(Capsule())
+        .padding(.horizontal, 30)
+        .padding(.bottom, 12)
+        .background(Color(red: 248/255, green: 250/255, blue: 247/255))
+    }
+
+    private func tab(
+        _ title: String,
+        icon: String,
+        index: Int
+    ) -> some View {
+        Button {
+            selectedTab = index
+        } label: {
+            VStack(spacing: 5) {
+                Image(systemName: icon)
+                    .font(.system(size: 19))
+
+                Text(title)
+                    .font(.system(size: 12))
+            }
+            .foregroundStyle(
+                selectedTab == index
+                    ? Color(red: 21/255, green: 67/255, blue: 38/255)
+                    : .gray
+            )
+            .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func placeholder(_ title: String) -> some View {
+        Text(title)
+            .font(.title2.bold())
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(red: 248/255, green: 250/255, blue: 247/255))
     }
 }
 
