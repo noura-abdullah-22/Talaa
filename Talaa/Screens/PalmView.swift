@@ -1,296 +1,359 @@
 import SwiftUI
 
-// MARK: - بيانات النخلة
-
-struct DailyPalmData {
-    var dailyBudget: Double
-    var spentToday: Double
-    var savedToday: Double
-    var savingStreakDays: Int
-    var goalProgress: Double
-
-    static let preview = DailyPalmData(
-        dailyBudget: 250,
-        spentToday: 120,
-        savedToday: 80,
-        savingStreakDays: 3,
-        goalProgress: 0.80
-    )
+private enum GoalColors {
+    static let green = Color(red: 21.0/255, green: 67.0/255, blue: 38.0/255)
+    static let lime = Color(red: 211.0/255, green: 249.0/255, blue: 84.0/255)
+    static let cream = Color(red: 248.0/255, green: 250.0/255, blue: 247.0/255)
+    static let red = Color(red: 177.0/255, green: 65.0/255, blue: 65.0/255)
+    static let softGreen = Color(red: 144.0/255, green: 196.0/255, blue: 134.0/255)
 }
 
-// MARK: - حالات النخلة
-
-enum PalmMood: String {
-    case small
-    case normal
-    case growing
-    case blooming
-    case tired
-    case wilted
-    case annoyed
+private enum GoalPalmMood: String, CaseIterable {
+    case small, normal, growing, blooming
+    case tired, wilted, annoyed
 
     var imageName: String {
         "palm_\(rawValue)"
     }
+}
 
-    var message: String {
-        switch self {
-        case .small:
-            return "كل بداية صغيرة تكبر مع الوقت 🌱"
-        case .normal:
-            return "نخلتك بخير، كمّلي على هالخطوة!"
-        case .growing:
-            return "نخلتك تكبر مع كل مبلغ توفّرينه ✨"
-        case .blooming:
-            return "استمرارك في الادخار خلّى نخلتك تزدهر!"
-        case .tired:
-            return "نخلتك تحتاج منك شوية اهتمام"
-        case .wilted:
-            return "اليوم صرفك زاد، وبكرة فرصة جديدة"
-        case .annoyed:
-            return "خلّينا نرجع للتوازن خطوة بخطوة"
+// الريال يسار الرقم
+private struct GoalAmount: View {
+    let amount: Double
+    var color: Color = GoalColors.green
+    var size: CGFloat = 16
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(amount, format: .number.precision(.fractionLength(0...2)))
+                .font(.system(size: size, weight: .bold))
+
+            Image("riyal_symbol")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
         }
-    }
-
-    var showsSparkles: Bool {
-        self == .growing || self == .blooming
-    }
-
-    var showsLeaves: Bool {
-        self == .tired || self == .wilted || self == .annoyed
+        .foregroundStyle(color)
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
-// MARK: - تحديد حالة النخلة
+// قريدينت يغطي صفحة الأهداف كاملة
+private struct GoalsGradient: View {
+    @State private var moving = false
 
-enum PalmRules {
-    static func mood(for data: DailyPalmData) -> PalmMood {
-        guard data.dailyBudget > 0 else {
-            return .normal
-        }
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                GoalColors.cream
 
-        let ratio = max(0, data.spentToday) / data.dailyBudget
+                Ellipse()
+                    .fill(GoalColors.lime.opacity(0.38))
+                    .frame(
+                        width: geo.size.width * 1.4,
+                        height: geo.size.height * 0.7
+                    )
+                    .blur(radius: 75)
+                    .offset(
+                        x: moving ? 90 : -80,
+                        y: -geo.size.height * 0.3
+                    )
 
-        if ratio >= 1.30 { return .annoyed }
-        if ratio > 1.00 { return .wilted }
-        if ratio >= 0.85 { return .tired }
+                Ellipse()
+                    .fill(GoalColors.softGreen.opacity(0.30))
+                    .frame(
+                        width: geo.size.width * 1.3,
+                        height: geo.size.height * 0.65
+                    )
+                    .blur(radius: 85)
+                    .offset(
+                        x: moving ? -90 : 90,
+                        y: geo.size.height * 0.2
+                    )
 
-        if data.savingStreakDays <= 0 && data.savedToday <= 0 {
-            return .small
+                Ellipse()
+                    .fill(GoalColors.lime.opacity(0.24))
+                    .frame(
+                        width: geo.size.width * 1.2,
+                        height: geo.size.height * 0.5
+                    )
+                    .blur(radius: 75)
+                    .offset(
+                        x: moving ? 70 : -60,
+                        y: geo.size.height * 0.43
+                    )
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .clipped()
         }
-        if data.savedToday > 0 && data.savingStreakDays >= 7 {
-            return .blooming
+        .ignoresSafeArea()
+        .onAppear {
+            withAnimation(
+                .easeInOut(duration: 5)
+                    .repeatForever(autoreverses: true)
+            ) {
+                moving = true
+            }
         }
-        if data.savedToday > 0 && data.savingStreakDays >= 2 {
-            return .growing
-        }
-        return .normal
     }
 }
-
-// MARK: - ألوان التطبيق
-
-private enum PalmColors {
-    static let green = Color(red: 21.0 / 255, green: 67.0 / 255, blue: 38.0 / 255)
-    static let lime = Color(red: 211.0 / 255, green: 249.0 / 255, blue: 84.0 / 255)
-    static let cream = Color(red: 248.0 / 255, green: 250.0 / 255, blue: 247.0 / 255)
-}
-
-// MARK: - صفحة الأهداف والنخلة
 
 struct PalmView: View {
+    @AppStorage("tal_goal_amount")
+    private var goalAmount = 2000.0
 
-    var data: DailyPalmData = .preview
+    @State private var spentToday = 200.0
+    @State private var savedToday = 360.0
+    @State private var selectedMood: GoalPalmMood = .normal
+    @State private var showEditGoal = false
 
-    @State private var gradientShift = false
-
-    @Environment(\.accessibilityReduceMotion)
-    private var reduceMotion
-
-    private var mood: PalmMood {
-        PalmRules.mood(for: data)
-    }
-
-    private var progress: Double {
-        min(1, max(0, data.goalProgress))
-    }
+    private let goalProgress = 0.80
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 0) {
 
-                // عنوان الصفحة
-                Text("حالة نخلتك اليوم")
-                    .font(.system(size: 27, weight: .bold))
-                    .foregroundStyle(PalmColors.green)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                // بطاقة النخلة
-                VStack(spacing: 8) {
-                    AnimatedPalm(mood: mood)
-                        .frame(height: 285)
-
-                    Text(mood.message)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(PalmColors.green)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, minHeight: 45)
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity)
-                .background {
-                    RoundedRectangle(cornerRadius: 28)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    PalmColors.lime.opacity(0.45),
-                                    PalmColors.cream,
-                                    PalmColors.lime.opacity(0.15)
-                                ],
-                                startPoint: gradientShift ? .topTrailing : .topLeading,
-                                endPoint: gradientShift ? .bottomLeading : .bottomTrailing
-                            )
-                        )
-                }
-
-                // بطاقات الصرف والادخار
-                HStack(spacing: 12) {
-                    statCard(title: "لقد أنفقت اليوم", value: data.spentToday)
-                    statCard(title: "لقد وفّرت اليوم", value: data.savedToday)
-                }
-
-                // الهدف الادخاري
-                VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("الهدف الادخاري")
-                            .font(.system(size: 17, weight: .bold))
-                        Spacer()
-                        Text("\(Int(progress * 100))٪")
+                        Text("حالة نخلتك اليوم")
                             .font(.system(size: 21, weight: .bold))
-                    }
+                            .foregroundStyle(.black)
 
-                    GeometryReader { geometry in
-                        ZStack(alignment: .leading) {
-                            Capsule()
-                                .fill(PalmColors.green.opacity(0.12))
-                            Capsule()
-                                .fill(PalmColors.lime)
-                                .frame(width: geometry.size.width * progress)
+                        Spacer()
+                    }
+                    .padding(.top, 32)
+
+                    // النخلة الأصلية
+                    GoalAnimatedPalm(mood: selectedMood)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 335)
+                        .padding(.top, 32)
+                        .padding(.bottom, 22)
+                        .onLongPressGesture {
+                            // مؤقت لعرض حالات النخلة للأستاذة
+                            let moods = GoalPalmMood.allCases
+                            guard let index = moods.firstIndex(of: selectedMood)
+                            else { return }
+
+                            selectedMood = moods[(index + 1) % moods.count]
                         }
-                    }
-                    .frame(height: 13)
 
-                    Text("كل مبلغ توفّره يقرّبك من هدفك")
-                        .font(.system(size: 13))
-                        .foregroundStyle(PalmColors.green.opacity(0.75))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // بطاقات الإنفاق والادخار
+                    HStack(spacing: 16) {
+                        moneyCard(
+                            title: "لقد وفّرت :",
+                            amount: savedToday,
+                            color: GoalColors.green,
+                            background: Color(red: 0.93, green: 0.97, blue: 0.92)
+                        )
+
+                        moneyCard(
+                            title: "لقد أنفقت :",
+                            amount: spentToday,
+                            color: GoalColors.red,
+                            background: Color(red: 1, green: 0.955, blue: 0.95)
+                        )
+                    }
+                    .padding(.top, 8)
+
+                    // الهدف: الرقم المستهدف فقط
+                    VStack(spacing: 12) {
+                        HStack(spacing: 6) {
+                            Text("الهدف :")
+                                .font(.system(size: 15, weight: .bold))
+
+                            GoalAmount(amount: goalAmount, size: 15)
+
+                            Spacer()
+
+                            Button {
+                                showEditGoal = true
+                            } label: {
+                                Image(systemName: "pencil")
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .foregroundStyle(GoalColors.green)
+                                    .frame(width: 34, height: 34)
+                            }
+                            .accessibilityLabel("تعديل الهدف")
+                        }
+                        .foregroundStyle(GoalColors.green)
+
+                        // يبدأ من اليمين إلى اليسار
+                        GeometryReader { bar in
+                            ZStack(alignment: .trailing) {
+                                Capsule()
+                                    .fill(GoalColors.green.opacity(0.16))
+
+                                Capsule()
+                                    .fill(GoalColors.lime)
+                                    .frame(
+                                        width: bar.size.width * goalProgress
+                                    )
+                            }
+                            .environment(\.layoutDirection, .leftToRight)
+                        }
+                        .frame(height: 12)
+                    }
+                    .padding(.horizontal, 17)
+                    .padding(.vertical, 13)
+                    .background(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 13))
+                    .padding(.top, 38)
+
+                    Spacer(minLength: 100)
                 }
-                .foregroundStyle(PalmColors.green)
-                .padding(20)
-                .frame(maxWidth: .infinity)
-                .background(.white, in: RoundedRectangle(cornerRadius: 22))
+                .padding(.horizontal, 30)
+                .frame(
+                    maxWidth: .infinity,
+                    minHeight: geo.size.height,
+                    alignment: .top
+                )
             }
-            .padding(16)
+            .scrollIndicators(.hidden)
+        }
+        .background {
+            GoalsGradient()
         }
         .environment(\.layoutDirection, .rightToLeft)
-        .background(PalmColors.cream.ignoresSafeArea())
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) {
-                gradientShift = true
-            }
+        .sheet(isPresented: $showEditGoal) {
+            GoalEditSheet(goalAmount: $goalAmount)
+                .presentationDetents([.medium])
         }
     }
 
-    // MARK: - بطاقة المبالغ
-
-    private func statCard(title: String, value: Double) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func moneyCard(
+        title: String,
+        amount: Double,
+        color: Color,
+        background: Color
+    ) -> some View {
+        VStack(spacing: 7) {
             Text(title)
-                .font(.system(size: 13))
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(color)
 
-            Text("\(Int(max(0, value))) ر.س")
-                .font(.system(size: 21, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            GoalAmount(amount: amount, color: color, size: 15)
         }
-        .foregroundStyle(PalmColors.green)
-        .padding(16)
         .frame(maxWidth: .infinity)
-        .background(.white, in: RoundedRectangle(cornerRadius: 20))
+        .frame(height: 70)
+        .background(background)
+        .clipShape(RoundedRectangle(cornerRadius: 11))
     }
 }
 
-// MARK: - النخلة المتحركة
+private struct GoalEditSheet: View {
+    @Binding var goalAmount: Double
 
-private struct AnimatedPalm: View {
+    @Environment(\.dismiss)
+    private var dismiss
 
-    var mood: PalmMood
+    @State private var amountText = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("المبلغ المستهدف") {
+                    HStack {
+                        TextField("اكتبي مبلغ الهدف", text: $amountText)
+                            .keyboardType(.decimalPad)
+
+                        Image("riyal_symbol")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                    }
+                }
+            }
+            .navigationTitle("تعديل الهدف")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("إلغاء") {
+                        dismiss()
+                    }
+                }
+
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("حفظ") {
+                        let normalized = amountText
+                            .replacingOccurrences(of: "٫", with: ".")
+                            .replacingOccurrences(of: ",", with: "")
+
+                        if let amount = Double(normalized), amount > 0 {
+                            goalAmount = amount
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .onAppear {
+                amountText = String(goalAmount)
+            }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+}
+
+// حركة النخلة بدون رمش
+private struct GoalAnimatedPalm: View {
+    let mood: GoalPalmMood
 
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: reduceMotion)) { timeline in
+        TimelineView(
+            .animation(
+                minimumInterval: 1.0 / 30.0,
+                paused: reduceMotion
+            )
+        ) { timeline in
 
-            let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
-            let sway = sin(time * 0.85) * 1.5
+            let t = reduceMotion
+                ? 0.0
+                : timeline.date.timeIntervalSinceReferenceDate
+
+            let slow = mood == .tired || mood == .wilted
+            let sway = sin(t * (slow ? 0.45 : 0.85)) * (slow ? 0.7 : 1.5)
+            let breathe = 1.0 + sin(t * 1.25) * 0.009
+            let bob = sin(t * 1.1) * 2.5
 
             ZStack {
                 Image(mood.imageName)
                     .resizable()
                     .scaledToFit()
-                    .scaleEffect(1.45)
+                    .scaleEffect(1.24)
+                    .scaleEffect(breathe, anchor: .bottom)
                     .rotationEffect(.degrees(sway), anchor: .bottom)
-                    .scaleEffect(1 + sin(time * 1.3) * 0.008)
+                    .offset(y: bob)
 
-                // نجوم عند الادخار
-                if mood.showsSparkles {
-                    sparkle("sparkle_01", x: -105, y: -68, time: time, phase: 0)
-                    sparkle("sparkle_02", x: 105, y: -92, time: time, phase: 1.7)
-                }
+                if !reduceMotion &&
+                    (mood == .growing || mood == .blooming) {
 
-                // أوراق متساقطة عند زيادة الصرف
-                if mood.showsLeaves {
-                    fallingLeaf("leaf_01", x: -105, time: time, phase: 0)
-                    fallingLeaf("leaf_02", x: 95, time: time, phase: 1.5)
+                    sparkle("sparkle_01", x: -105, y: -85, time: t)
+                    sparkle("sparkle_02", x: 105, y: -105, time: t + 1.2)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
-    // MARK: - النجوم
-
-    private func sparkle(_ name: String, x: CGFloat, y: CGFloat, time: Double, phase: Double) -> some View {
+    private func sparkle(
+        _ name: String,
+        x: CGFloat,
+        y: CGFloat,
+        time: Double
+    ) -> some View {
         Image(name)
             .resizable()
             .scaledToFit()
-            .frame(width: 38, height: 38)
-            .opacity(0.55 + 0.35 * (0.5 + 0.5 * sin(time * 1.8 + phase)))
-            .scaleEffect(0.85 + 0.15 * sin(time * 1.8 + phase))
+            .frame(width: 34, height: 34)
+            .opacity(0.3 + 0.7 * abs(sin(time * 1.5)))
             .offset(x: x, y: y)
     }
-
-    // MARK: - الأوراق المتساقطة
-
-    private func fallingLeaf(_ name: String, x: CGFloat, time: Double, phase: Double) -> some View {
-        let cycle = (time * 0.30 + phase).truncatingRemainder(dividingBy: 1)
-
-        return Image(name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 36, height: 36)
-            .rotationEffect(.degrees(cycle * 110))
-            .opacity(1 - cycle)
-            .offset(x: x + sin(time * 2 + phase) * 14, y: -65 + cycle * 205)
-    }
 }
-
-// MARK: - المعاينة
 
 #Preview {
-    PalmView(data: .preview)
+    PalmView()
 }
+
