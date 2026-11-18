@@ -11,8 +11,21 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "Talaa", "target-membership": [ "Talaa" ] },
     {
+      "kind": "folder",
+      "path": "Talaa",
+      "target-membership": [
+        "Talaa",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "Talaa",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -41,6 +54,7 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Talaa/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "طلّع",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.finance",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",

@@ -32,8 +32,7 @@ struct OnboardingView: View {
             }
             .transition(.push(from: .trailing))
 
-            PageDots(count: 4, current: page)
-                .padding(.bottom, 24)
+            PageDots(count: 4, current: page) { page = $0 }                .padding(.bottom, 24)
         }
         .animation(.easeInOut(duration: 0.3), value: page)
         .environment(\.layoutDirection, .rightToLeft)
