@@ -1,10 +1,8 @@
 import SwiftUI
-import Playgrounds
 import Charts   // يتطلب iOS 17 أو أحدث
 
 // MARK: - Colors
 extension Color {
-  
     static let darkGreen     = Color(red: 0.137, green: 0.267, blue: 0.169)   // #23442B
     static let foodOlive     = Color(red: 0.663, green: 0.710, blue: 0.455)   // #A9B574
     static let cardLight     = Color(red: 0.608, green: 0.757, blue: 0.553)   // #9BC18D
@@ -21,16 +19,20 @@ struct ExpenseCategory: Identifiable {
 }
 
 enum PeriodFilter: String, CaseIterable, Identifiable {
-    case allTime = "كل الوقت"
-    case week    = "اسبوع"
-    case month   = "الشهر"
+    case today = "اليوم"
+    case week  = "اسبوع"
+    case month = "شهر"
     var id: String { rawValue }
 }
 
 // MARK: - Main View
 struct ExpenseGuideView: View {
 
-    @State private var selectedPeriod: PeriodFilter = .allTime
+    @State private var selectedPeriod: PeriodFilter = .today
+    @State private var isCustomRange = false
+    @State private var showRangeSheet = false
+    @State private var startDate = Date()
+    @State private var endDate = Date()
     @State private var selectedTab: Int = 0   // 0 = الرئيسة
 
     // ترتيب القطع في الدائرة (يبدأ من الأعلى باتجاه عقارب الساعة)
@@ -74,10 +76,10 @@ struct ExpenseGuideView: View {
                 .foregroundColor(Color(red: 0.06, green: 0.09, blue: 0.16))
             Spacer()
             Button {
-                // TODO: تعديل
+                // TODO: الإعدادات
             } label: {
-                Image(systemName: "pencil")
-                    .font(.system(size: 20, weight: .bold))
+                Image(systemName: "gearshape")
+                    .font(.system(size: 24, weight: .regular))
                     .foregroundColor(.darkGreen)
             }
         }
@@ -89,23 +91,75 @@ struct ExpenseGuideView: View {
     private var filterChips: some View {
         HStack(spacing: 12) {
             ForEach(PeriodFilter.allCases) { period in
+                let isSelected = !isCustomRange && selectedPeriod == period
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) { selectedPeriod = period }
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedPeriod = period
+                        isCustomRange = false
+                    }
                 } label: {
                     Text(period.rawValue)
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(selectedPeriod == period ? .white : .black)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
+                        .font(.system(size: 15, weight: .medium))
+                        .lineLimit(1)
+                        .foregroundColor(isSelected ? .white : .black)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 7)
                         .background(
-                            Capsule().fill(selectedPeriod == period ? Color.darkGreen : Color.white)
+                            Capsule().fill(isSelected ? Color.darkGreen : Color.white)
                         )
                 }
             }
-            Spacer()
+
+            // زر تحديد المدة (يفتح الشيت)
+            Button {
+                showRangeSheet = true
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(isCustomRange ? .white : .darkGreen)
+                    .frame(width: 44)
+                    .padding(.vertical, 7)
+                    .background(
+                        Capsule().fill(isCustomRange ? Color.darkGreen : Color.white)
+                    )
+            }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 28)
         .padding(.top, 24)
+        .sheet(isPresented: $showRangeSheet) {
+            rangeSheet
+                .presentationDetents([.medium])
+                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.locale, Locale(identifier: "ar"))
+        }
+    }
+
+    // MARK: Range sheet
+    private var rangeSheet: some View {
+        VStack(spacing: 20) {
+            Text("تحديد المدة")
+                .font(.system(size: 20, weight: .bold))
+                .padding(.top, 24)
+
+            DatePicker("من", selection: $startDate, in: ...endDate, displayedComponents: .date)
+            DatePicker("الى", selection: $endDate, in: startDate..., displayedComponents: .date)
+
+            Spacer()
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { isCustomRange = true }
+                showRangeSheet = false
+            } label: {
+                Text("تطبيق")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .background(Capsule().fill(Color.darkGreen))
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 16)
     }
 
     // MARK: Pie Chart
@@ -113,25 +167,25 @@ struct ExpenseGuideView: View {
         Chart(chartData) { item in
             SectorMark(
                 angle: .value("المبلغ", item.amount),
-                angularInset: 1
+                angularInset: 1.5
             )
             .foregroundStyle(item.color)
         }
         .chartLegend(.hidden)
         .environment(\.layoutDirection, .leftToRight)   // يمنع قلب الدائرة بسبب RTL
-        .frame(width: 195, height: 195)
-        .padding(.top, 54)
+        .frame(width: 190, height: 190)
+        .padding(.top, 58)
     }
 
     // MARK: Legend
     private var legend: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 24) {
             ForEach(legendData) { item in
                 HStack(spacing: 10) {
                     Circle().fill(item.color).frame(width: 13, height: 13)
                     Text(item.name)
                         .font(.system(size: 16))
-                        .foregroundColor(.black.opacity(0.7))
+                        .foregroundColor(.black.opacity(0.6))
                     Spacer()
                     Text(money(item.amount))
                         .font(.system(size: 14))
@@ -139,47 +193,51 @@ struct ExpenseGuideView: View {
                 }
             }
         }
-        .padding(.horizontal, 74)
-        .padding(.top, 37)
+        .padding(.leading, 48)     // اليمين في RTL
+        .padding(.trailing, 72)    // اليسار في RTL
+        .padding(.top, 28)
     }
 
     // MARK: Stat cards
     private var statCards: some View {
         HStack(spacing: 6) {
             // الإجمالي (يمين)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading) {
                 Text("اجمالي المصروفات:")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.white)
+                Spacer()
                 HStack(spacing: 4) {
                     Text(money(total))
-                        .font(.system(size: 30, weight: .bold))
+                        .font(.system(size: 28, weight: .bold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    Text("ر.س")
-                        .font(.system(size: 13))
+                    // رمز الريال الجديد. إذا ظهر مربع بدله استخدم Text("ر.س")
+                    Text("\u{20C1}")
+                        .font(.system(size: 20, weight: .bold))
                 }
                 .foregroundColor(.white)
             }
             .statCardStyle()
 
             // عدد العمليات (يسار)
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading) {
                 Text("عدد العمليات:")
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundColor(.white)
+                Spacer()
                 HStack(spacing: 6) {
                     Text(arabicNumber(String(operationsCount)))
                         .font(.system(size: 30, weight: .bold))
                         .foregroundColor(.white)
                     Text("عملية مالية")
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.5))
+                        .foregroundColor(.white.opacity(0.4))
                 }
             }
             .statCardStyle()
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 24)
         .padding(.bottom, 14)
     }
 
@@ -187,17 +245,17 @@ struct ExpenseGuideView: View {
     private var tabBar: some View {
         HStack(spacing: 0) {
             tabItem(index: 0, title: "الرئيسة", icon: "house.fill")
-            tabItem(index: 1, title: "الاهداف",  icon: "target")
-            tabItem(index: 2, title: "السجل",    icon: "clock.arrow.circlepath")
+            tabItem(index: 1, title: "الأهداف", icon: "target")
+            tabItem(index: 2, title: "السجل",   icon: "clock.arrow.circlepath")
         }
         .padding(4)
         .background(
             Capsule()
-                .fill(Color(white: 0.95))
+                .fill(Color(white: 0.96))
                 .overlay(Capsule().stroke(Color.black.opacity(0.06), lineWidth: 1))
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         )
-        .padding(.horizontal, 21)
+        .padding(.horizontal, 20)
         .padding(.bottom, 2)
     }
 
@@ -213,9 +271,9 @@ struct ExpenseGuideView: View {
             }
             .foregroundColor(.darkGreen)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 5)
+            .padding(.vertical, 8)
             .background(
-                Capsule().fill(selectedTab == index ? Color.black.opacity(0.08) : .clear)
+                Capsule().fill(selectedTab == index ? Color.black.opacity(0.1) : .clear)
             )
         }
     }
@@ -240,6 +298,7 @@ private extension View {
     func statCardStyle() -> some View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(height: 82)
             .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 8).fill(Color.darkGreen)
