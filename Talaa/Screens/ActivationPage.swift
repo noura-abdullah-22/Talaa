@@ -20,7 +20,9 @@ struct ActivationPage: View {
                     title: "سوّ الأتمتة",
                     details: [
                         "افتح Shortcuts ← Automation ← +",
-                        "اختر Transaction وحدد بطاقاتك",
+                        
+                        "اختر Wallet وحدد بطاقاتك",
+                        
                         "اختر Run Immediately"
                     ],
                     image: "ShortcutsIcon"                )
