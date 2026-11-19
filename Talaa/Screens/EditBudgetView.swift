@@ -14,9 +14,9 @@ struct EditBudgetView: View {
     @State private var savingsGoal = ""
 
     private let olive = Color(
-        red: 80 / 255,
-        green: 94 / 255,
-        blue: 43 / 255
+        red: 74 / 255,
+        green: 86 / 255,
+        blue: 35 / 255
     )
 
     private let green = Color(

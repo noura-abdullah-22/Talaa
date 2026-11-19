@@ -14,7 +14,7 @@ enum HistoryTheme {
     static let cardStroke  = Color.historyCardStroke
     static let divider     = Color.historyDivider
     static let fieldLine   = Color.historyFieldLine
-    static let accent      = Color.historyGreen         // أخضر الحقول والأيقونات
+    static let accent      = Color(hex: "6B6C6C")        // لون الحقول والأيقونات
     static let negative    = Color.historyNegative      // أحمر المبالغ
     static let tabSelected = Color.historyTabSelected
     static let cancelBg    = Color.historyCancelBg
@@ -448,7 +448,17 @@ struct AddPaymentView: View {
 
             // المبلغ
             FormField(label: "المبلغ") {
-                RightTextField(text: $amountText, placeholder: "أدخل المبلغ", keyboard: .decimalPad)
+                HStack {
+                    RightTextField(text: $amountText, placeholder: "أدخل المبلغ", keyboard: .decimalPad)
+
+                    Image("SaudiRiyal")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 24, height: 24)
+                        .foregroundColor(HistoryTheme.accent)
+                        .accessibilityHidden(true)
+                }
             }
 
             // الأزرار
@@ -590,7 +600,7 @@ struct RightTextField: UIViewRepresentable {
         let tf = UITextField()
         let font = UIFont.systemFont(ofSize: 14)
         tf.font = font
-        tf.textColor = UIColor(HistoryTheme.primary)
+        tf.textColor = UIColor(HistoryTheme.accent)
         tf.textAlignment = .right
         tf.semanticContentAttribute = .forceRightToLeft
         tf.keyboardType = keyboard

@@ -20,10 +20,10 @@ struct BudgetSetupView: View {
         blue: 42 / 255
     )
 
-    private let inputGreen = Color(
-        red: 0 / 255,
-        green: 128 / 255,
-        blue: 40 / 255
+    private let inputGray = Color(
+        red: 107 / 255,
+        green: 108 / 255,
+        blue: 108 / 255
     )
 
     var body: some View {
@@ -59,10 +59,10 @@ struct BudgetSetupView: View {
                                     "",
                                     text: $monthlyIncome,
                                     prompt: Text("ادخل المبلغ")
-                                        .foregroundColor(inputGreen)
+                                        .foregroundColor(inputGray)
                                 )
                                 .keyboardType(.decimalPad)
-                                .foregroundColor(inputGreen)
+                                .foregroundColor(inputGray)
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -71,7 +71,7 @@ struct BudgetSetupView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
-                                    .foregroundColor(inputGreen)
+                                    .foregroundColor(inputGray)
                             }
                         }
 
@@ -98,12 +98,12 @@ struct BudgetSetupView: View {
                                 }
                                 .pickerStyle(.menu)
                                 .labelsHidden()
-                                .tint(inputGreen)
+                                .tint(inputGray)
 
                                 Spacer(minLength: 8)
 
                                 Image(systemName: "calendar")
-                                    .foregroundColor(inputGreen)
+                                    .foregroundColor(inputGray)
                             }
                         }
 
@@ -119,10 +119,10 @@ struct BudgetSetupView: View {
                                     "",
                                     text: $dailyBudget,
                                     prompt: Text("حدد المبلغ")
-                                        .foregroundColor(inputGreen)
+                                        .foregroundColor(inputGray)
                                 )
                                 .keyboardType(.decimalPad)
-                                .foregroundColor(inputGreen)
+                                .foregroundColor(inputGray)
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -131,7 +131,7 @@ struct BudgetSetupView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
-                                    .foregroundColor(inputGreen)
+                                    .foregroundColor(inputGray)
                             }
                         }
 
@@ -147,10 +147,10 @@ struct BudgetSetupView: View {
                                     "",
                                     text: $savingsGoal,
                                     prompt: Text("كم تبغى توفر؟")
-                                        .foregroundColor(inputGreen)
+                                        .foregroundColor(inputGray)
                                 )
                                 .keyboardType(.decimalPad)
-                                .foregroundColor(inputGreen)
+                                .foregroundColor(inputGray)
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -159,7 +159,7 @@ struct BudgetSetupView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
-                                    .foregroundColor(inputGreen)
+                                    .foregroundColor(inputGray)
                             }
                         }
                     }
