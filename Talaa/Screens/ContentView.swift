@@ -3,7 +3,8 @@ import SwiftUI
 
 struct ContentView: View {
 
-    @State private var selectedTab = 1
+    // ٠ = الرئيسية، ١ = الأهداف، ٢ = السجل
+    @State var selectedTab = 1
 
     private let green = Color(
         red: 21 / 255,
@@ -29,7 +30,7 @@ struct ContentView: View {
                 PalmView()
 
             case 2:
-                placeholder("السجل")
+                HistoryScreen()
 
             default:
                 PalmView()

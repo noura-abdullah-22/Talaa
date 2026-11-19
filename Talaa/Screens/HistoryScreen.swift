@@ -114,7 +114,6 @@ enum Sample {
 
 // MARK: - Screen
 struct HistoryScreen: View {
-    @State private var selectedTab = 2   // السجل
     @State private var transactions: [PaymentItem] = Sample.make()
     @State private var showAdd = false
 
@@ -146,12 +145,8 @@ struct HistoryScreen: View {
                 .padding(.leading, 32)    // يمين (RTL)
                 .padding(.trailing, 26)   // يسار (RTL)
                 .padding(.top, 56)
-                .padding(.bottom, 120)
+                .padding(.bottom, 24)
             }
-
-            BottomBar(selected: $selectedTab)
-                .padding(.horizontal, 22)
-                .padding(.bottom, 8)
         }
         .blur(radius: showAdd ? 10:0)
         .overlay {
@@ -271,53 +266,9 @@ struct TransactionRow: View {
     }
 }
 
-// MARK: - Bottom bar
-struct BottomBar: View {
-    @Binding var selected: Int
-
-    // الترتيب في RTL: الأول يمين
-    private let tabs: [(icon: String, title: String)] = [
-        ("house.fill", "الرئيسية"),
-        ("target", "الأهداف"),
-        ("clock.arrow.circlepath", "السجل")
-    ]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(tabs.indices, id: \.self) { i in
-                Button {
-                    selected = i
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: tabs[i].icon)
-                            .font(.system(size: 24, weight: .semibold))
-                        Text(tabs[i].title)
-                            .font(.system(size: 11, weight: .semibold))
-                    }
-                    .foregroundColor(selected == i ? Color(hex: "111111") : HistoryTheme.primary)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                    .background(selected == i ? HistoryTheme.tabSelected : Color.clear)
-                    .clipShape(Capsule())
-                }
-            }
-        }
-        .padding(4)
-        .background(
-            Capsule().fill(
-                LinearGradient(
-                    colors: [Color(hex: "EDEDEB"), Color.white, Color(hex: "F2F2F0")],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-        )
-        .overlay(Capsule().stroke(HistoryTheme.cardStroke, lineWidth: 1))
-    }
-}
-
 #Preview {
-    HistoryScreen()
+    // نعرض السجل داخل ContentView عشان يطلع التاب بار المشترك وتبويب السجل محدد
+    ContentView(selectedTab: 2)
 }
 
 
