@@ -3,62 +3,53 @@ import SwiftUI
 
 struct ContentView: View {
 
-    @State private var showSplash = true
     @State private var selectedTab = 1
 
-    private let darkGreen = Color(
-        red: 0.137,
-        green: 0.267,
-        blue: 0.169
+    private let green = Color(
+        red: 21 / 255,
+        green: 67 / 255,
+        blue: 38 / 255
+    )
+
+    private let background = Color(
+        red: 248 / 255,
+        green: 250 / 255,
+        blue: 247 / 255
     )
 
     var body: some View {
         ZStack {
-            if showSplash {
-                WelcomeView()
-                    .transition(.opacity)
-            } else {
-                ZStack {
-                    // نبقي صفحة الأهداف موجودة
-                    // حتى لا يُعاد إنشاؤها عند تبديل التبويبات
-                    PalmView()
-                        .opacity(selectedTab == 1 ? 1 : 0)
-                        .allowsHitTesting(selectedTab == 1)
+            background.ignoresSafeArea()
 
-                    if selectedTab == 0 {
-                        placeholder("الرئيسة")
-                    }
+            switch selectedTab {
+            case 0:
+                placeholder("الرئيسية")
 
-                    if selectedTab == 2 {
-                        placeholder("السجل")
-                    }
-                }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    tabBar
-                        .padding(.bottom, 2)
-                }
+            case 1:
+                PalmView()
+
+            case 2:
+                placeholder("السجل")
+
+            default:
+                PalmView()
             }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            tabBar
+                .padding(.bottom, 6)
         }
         .environment(\.layoutDirection, .rightToLeft)
-        .task {
-            guard showSplash else { return }
-
-            try? await Task.sleep(for: .seconds(3.2))
-
-            withAnimation(.easeInOut(duration: 0.35)) {
-                showSplash = false
-            }
-        }
     }
 
     // MARK: - Tab Bar
-    // نفس تنسيق الكود المرجعي
 
     private var tabBar: some View {
         HStack(spacing: 0) {
+
             tabItem(
                 index: 0,
-                title: "الرئيسة",
+                title: "الرئيسية",
                 icon: "house.fill"
             )
 
@@ -108,7 +99,7 @@ struct ContentView: View {
                 Image(systemName: icon)
                     .font(
                         .system(
-                            size: 24,
+                            size: 23,
                             weight: .semibold
                         )
                     )
@@ -121,15 +112,15 @@ struct ContentView: View {
                         )
                     )
             }
-            .foregroundStyle(darkGreen)
+            .foregroundStyle(green)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .background {
                 Capsule()
                     .fill(
                         selectedTab == index
-                            ? Color.black.opacity(0.1)
-                            : Color.clear
+                            ? Color.black.opacity(0.10)
+                            : .clear
                     )
             }
         }
@@ -138,18 +129,14 @@ struct ContentView: View {
 
     private func placeholder(_ title: String) -> some View {
         Text(title)
-            .font(.title2.bold())
+            .font(.system(size: 24, weight: .bold))
+            .foregroundStyle(green)
             .frame(
                 maxWidth: .infinity,
                 maxHeight: .infinity
             )
             .background(
-                Color(
-                    red: 248.0 / 255,
-                    green: 250.0 / 255,
-                    blue: 247.0 / 255
-                )
-                .ignoresSafeArea()
+                background.ignoresSafeArea()
             )
     }
 }
