@@ -604,6 +604,3 @@ private struct GoalAnimatedPalm: View {
 }
 
 
-    PalmView()
-}
-
