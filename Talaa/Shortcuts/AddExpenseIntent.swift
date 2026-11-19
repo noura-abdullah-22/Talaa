@@ -18,10 +18,12 @@ struct AddExpenseIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let context = DataStore.container.mainContext
         let value = NSDecimalNumber(decimal: amount.amount).doubleValue
-        let expense = Expense(amount: value, merchant: merchant)
+        let category = SpendingCategory.guess(from: merchant)
+        let expense = Expense(amount: value, merchant: merchant, category: category.rawValue)
 
         context.insert(expense)
         try context.save()
 
-        return .result(dialog: "انسجل \(value, format: .number) ريال من \(merchant) 🌴")    }
+        return .result(dialog: "انسجل \(value, format: .number) ريال من \(merchant) في \(category.rawValue) 🌴")
+    }
 }
