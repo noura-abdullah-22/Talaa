@@ -34,6 +34,50 @@
             endingLineNumber = "7"
             landmarkName = "Color"
             landmarkType = "21">
+            <Locations>
+               <Location
+                  uuid = "8FA224C6-6FD1-4DD7-BA57-8EEA1DF2BE11 - 52ac9f604569d1f7"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "one-time initialization function for foodOlive"
+                  moduleName = "Talaa.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/noura/Desktop/Talaa/Talaa/Screens/ExpenseGuideView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "7"
+                  endingLineNumber = "7">
+               </Location>
+               <Location
+                  uuid = "8FA224C6-6FD1-4DD7-BA57-8EEA1DF2BE11 - a54dec2b895010a1"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "SwiftUI.Color.foodOlive.unsafeMutableAddressor : SwiftUI.Color"
+                  moduleName = "Talaa.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/noura/Desktop/Talaa/Talaa/Screens/ExpenseGuideView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "7"
+                  endingLineNumber = "7">
+               </Location>
+               <Location
+                  uuid = "8FA224C6-6FD1-4DD7-BA57-8EEA1DF2BE11 - 52ac9f604569d1f7"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "one-time initialization function for foodOlive"
+                  moduleName = "Talaa.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/noura/Desktop/Talaa/Talaa/Screens/ExpenseGuideView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "7"
+                  endingLineNumber = "7">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
