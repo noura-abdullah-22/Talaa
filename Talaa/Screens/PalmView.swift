@@ -1,8 +1,9 @@
+
 import SwiftUI
 
-// MARK: - Colors
+// MARK: - Brand Colors
 
-private enum GoalColors {
+private enum TalStyle {
     static let green = Color(
         red: 21.0 / 255,
         green: 67.0 / 255,
@@ -15,7 +16,7 @@ private enum GoalColors {
         blue: 84.0 / 255
     )
 
-    static let cream = Color(
+    static let background = Color(
         red: 248.0 / 255,
         green: 250.0 / 255,
         blue: 247.0 / 255
@@ -26,30 +27,24 @@ private enum GoalColors {
         green: 65.0 / 255,
         blue: 65.0 / 255
     )
-
-    static let softGreen = Color(
-        red: 144.0 / 255,
-        green: 196.0 / 255,
-        blue: 134.0 / 255
-    )
 }
 
-// MARK: - Arabic Number Helpers
+// MARK: - Arabic Numbers
 
-private enum GoalNumbers {
+private enum TalDigits {
 
     static func display(_ value: Double) -> String {
         let formatted = value.formatted(
-            .number.precision(.fractionLength(0...2))
+            .number
+                .locale(Locale(identifier: "en_US"))
+                .precision(.fractionLength(0...2))
         )
-
         return toArabic(formatted)
     }
 
     static func toArabic(_ text: String) -> String {
         let english = Array("0123456789")
         let arabic = Array("٠١٢٣٤٥٦٧٨٩")
-
         var result = text
 
         for index in 0..<10 {
@@ -58,7 +53,6 @@ private enum GoalNumbers {
                 with: String(arabic[index])
             )
         }
-
         return result
     }
 
@@ -66,7 +60,6 @@ private enum GoalNumbers {
         let arabic = Array("٠١٢٣٤٥٦٧٨٩")
         let persian = Array("۰۱۲۳۴۵۶۷۸۹")
         let english = Array("0123456789")
-
         var result = text
 
         for index in 0..<10 {
@@ -95,7 +88,7 @@ private enum GoalNumbers {
 
 // MARK: - Palm States
 
-private enum GoalPalmMood: String, CaseIterable {
+private enum TalMood: String, CaseIterable {
     case small
     case normal
     case growing
@@ -107,120 +100,36 @@ private enum GoalPalmMood: String, CaseIterable {
     var imageName: String {
         "palm_\(rawValue)"
     }
-}
 
-// MARK: - Riyal Amount
-// Number on right, riyal symbol on left
-
-private struct GoalAmount: View {
-    let amount: Double
-    var color: Color = GoalColors.green
-    var size: CGFloat = 16
-
-    var body: some View {
-        HStack(spacing: 5) {
-            Text(GoalNumbers.display(amount))
-                .font(.system(size: size, weight: .bold))
-
-            Image("riyal_symbol")
-                .resizable()
-                .scaledToFit()
-                .frame(width: size, height: size)
+    var title: String {
+        switch self {
+        case .small: return "نخلة صغيرة"
+        case .normal: return "نخلة طبيعية"
+        case .growing: return "نخلة تنمو"
+        case .blooming: return "نخلة مزدهرة"
+        case .tired: return "نخلة متعبة"
+        case .wilted: return "نخلة ذابلة"
+        case .annoyed: return "نخلة منزعجة"
         }
-        .foregroundStyle(color)
-        .environment(\.layoutDirection, .rightToLeft)
     }
-}
 
-// MARK: - Full Page Gradient
-
-
-private struct GoalsGradient: View {
-
-    @Environment(\.accessibilityReduceMotion)
-    private var reduceMotion
-
-    var body: some View {
-        GeometryReader { geo in
-            TimelineView(
-                .animation(
-                    minimumInterval: 1.0 / 30.0,
-                    paused: reduceMotion
-                )
-            ) { timeline in
-
-                let time = reduceMotion
-                    ? 0.0
-                    : timeline.date.timeIntervalSinceReferenceDate
-
-                let wave = sin(time * 0.65)
-                let wave2 = cos(time * 0.52)
-
-                ZStack {
-                    // خلفية فاتحة جدًا
-                    Color(
-                        red: 255.0 / 255,
-                        green: 253.0 / 255,
-                        blue: 247.0 / 255
-                    )
-
-                    // إضاءة ليمونية متحركة بالأعلى
-                    Ellipse()
-                        .fill(
-                            GoalColors.lime.opacity(0.17)
-                        )
-                        .frame(
-                            width: geo.size.width * 1.5,
-                            height: geo.size.height * 0.65
-                        )
-                        .blur(radius: 85)
-                        .offset(
-                            x: wave * 85,
-                            y: -geo.size.height * 0.30
-                                + wave2 * 35
-                        )
-
-                    // إضاءة خضراء ناعمة بالمنتصف
-                    Ellipse()
-                        .fill(
-                            GoalColors.softGreen.opacity(0.13)
-                        )
-                        .frame(
-                            width: geo.size.width * 1.4,
-                            height: geo.size.height * 0.6
-                        )
-                        .blur(radius: 90)
-                        .offset(
-                            x: wave2 * 100,
-                            y: geo.size.height * 0.12
-                                + wave * 45
-                        )
-
-                    // إضاءة ليمونية أسفل الصفحة
-                    Ellipse()
-                        .fill(
-                            GoalColors.lime.opacity(0.12)
-                        )
-                        .frame(
-                            width: geo.size.width * 1.3,
-                            height: geo.size.height * 0.55
-                        )
-                        .blur(radius: 90)
-                        .offset(
-                            x: -wave * 90,
-                            y: geo.size.height * 0.40
-                                - wave2 * 30
-                        )
-                }
-                .frame(
-                    width: geo.size.width,
-                    height: geo.size.height
-                )
-                .clipped()
-            }
+    var message: String {
+        switch self {
+        case .small:
+            return "كل بداية صغيرة وراها نمو كبير 🌱"
+        case .normal:
+            return "نخلتك بخير، استمر على هالخطوة"
+        case .growing:
+            return "خطوة بخطوة، نخلتك تنمو مع تقدمك"
+        case .blooming:
+            return "يا سلام! نخلتك تزدهر مع تقدمك"
+        case .tired:
+            return "يوم هادي، وبكرة فرصة جديدة"
+        case .wilted:
+            return "نخلتك تحتاج شوية اهتمام"
+        case .annoyed:
+            return "خلّنا نرجع للتوازن بهدوء"
         }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
     }
 }
 
@@ -231,287 +140,270 @@ struct PalmView: View {
     @AppStorage("tal_goal_amount")
     private var goalAmount = 2000.0
 
-    // Temporary demo amounts
-    @State private var spentToday = 200.0
-    @State private var savedToday = 360.0
+    private let savedToday = 360.0
+    private let spentToday = 200.0
 
-    @State private var selectedMood: GoalPalmMood = .normal
-    @State private var showEditGoal = false
+    @State private var mood: TalMood = .normal
+    @State private var showSimulator = false
+    @State private var showGoalEditor = false
 
-    // Automatically calculated progress
-    private var goalProgress: Double {
+    private var progress: Double {
         guard goalAmount > 0 else { return 0 }
-
-        return min(
-            max(savedToday / goalAmount, 0),
-            1
-        )
+        return min(max(savedToday / goalAmount, 0), 1)
     }
 
     var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(spacing: 0) {
+        GeometryReader { geometry in
+            ZStack {
+                TalCornerGradient()
+                    .ignoresSafeArea()
 
-                    // Title
-                    HStack {
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+
                         Text("حالة نخلتك اليوم")
-                            .font(
-                                .system(
-                                    size: 21,
-                                    weight: .bold
-                                )
+                            .font(.system(size: 25, weight: .bold))
+                            .foregroundStyle(TalStyle.green)
+                            .frame(
+                                maxWidth: .infinity,
+                                alignment: .leading
                             )
-                            .foregroundStyle(.black)
+                            .padding(.top, 18)
 
-                        Spacer()
-                    }
-                    .padding(.top, 32)
-
-                    // Original animated palm
-                    GoalAnimatedPalm(mood: selectedMood)
+                        // Large Animated Palm
+                        TalAnimatedPalm(
+                            imageName: mood.imageName,
+                            showSparkles:
+                                mood == .growing ||
+                                mood == .blooming
+                        )
+                        .frame(
+                            width: geometry.size.width - 32,
+                            height: 310
+                        )
                         .frame(maxWidth: .infinity)
-                        .frame(height: 335)
-                        .padding(.top, 32)
-                        .padding(.bottom, 22)
-                        .onLongPressGesture {
-                            // Temporary demo for teacher
-                            let moods = GoalPalmMood.allCases
-
-                            guard let index = moods.firstIndex(
-                                of: selectedMood
-                            ) else { return }
-
-                            selectedMood = moods[
-                                (index + 1) % moods.count
-                            ]
+                        .contentShape(Rectangle())
+                        .onLongPressGesture(minimumDuration: 0.5) {
+                            showSimulator = true
                         }
 
-                    // Spending and saving
-                    HStack(spacing: 16) {
-                        moneyCard(
-                            title: "لقد وفّرت :",
-                            amount: savedToday,
-                            color: GoalColors.green,
-                            background: Color(
-                                red: 0.93,
-                                green: 0.97,
-                                blue: 0.92
-                            )
-                        )
+                        // Encouraging Message
+                        Text(mood.message)
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(TalStyle.green)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, -8)
+                            .padding(.bottom, 12)
 
-                        moneyCard(
-                            title: "لقد أنفقت :",
-                            amount: spentToday,
-                            color: GoalColors.red,
-                            background: Color(
-                                red: 1,
-                                green: 0.955,
-                                blue: 0.95
+                        // Money Cards
+                        HStack(spacing: 12) {
+                            amountCard(
+                                title: "لقد وفّرت :",
+                                amount: savedToday,
+                                amountColor: TalStyle.green
                             )
-                        )
+
+                            amountCard(
+                                title: "لقد أنفقت :",
+                                amount: spentToday,
+                                amountColor: TalStyle.red
+                            )
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 35)
+
+                        // Goal Card
+                        goalCard
+                            .padding(.top, 18)
+
+                        Spacer(minLength: 20)
                     }
-                    .padding(.top, 8)
-
-                    // Goal card
-                    VStack(spacing: 12) {
-
-                        HStack(spacing: 6) {
-                            Text("الهدف :")
-                                .font(
-                                    .system(
-                                        size: 15,
-                                        weight: .bold
-                                    )
-                                )
-
-                            GoalAmount(
-                                amount: goalAmount,
-                                size: 15
-                            )
-
-                            Spacer()
-
-                            Button {
-                                showEditGoal = true
-                            } label: {
-                                Image(systemName: "pencil")
-                                    .font(
-                                        .system(
-                                            size: 17,
-                                            weight: .semibold
-                                        )
-                                    )
-                                    .foregroundStyle(
-                                        GoalColors.green
-                                    )
-                                    .frame(
-                                        width: 34,
-                                        height: 34
-                                    )
-                            }
-                            .accessibilityLabel("تعديل الهدف")
-                        }
-                        .foregroundStyle(GoalColors.green)
-
-                        // Right-to-left progress bar
-                        GeometryReader { bar in
-                            ZStack(alignment: .trailing) {
-                                Capsule()
-                                    .fill(
-                                        GoalColors.green
-                                            .opacity(0.16)
-                                    )
-
-                                Capsule()
-                                    .fill(GoalColors.lime)
-                                    .frame(
-                                        width: bar.size.width
-                                            * goalProgress
-                                    )
-                            }
-                            .environment(
-                                \.layoutDirection,
-                                .leftToRight
-                            )
-                        }
-                        .frame(height: 12)
-                        .animation(
-                            .easeInOut(duration: 0.45),
-                            value: goalProgress
-                        )
-                    }
-                    .padding(.horizontal, 17)
-                    .padding(.vertical, 13)
-                    .background(.white)
-                    .clipShape(
-                        RoundedRectangle(cornerRadius: 13)
+                    .padding(.horizontal, 16)
+                    .frame(
+                        minHeight: geometry.size.height,
+                        alignment: .top
                     )
-                    .padding(.top, 38)
-
-                    Spacer(minLength: 100)
                 }
-                .padding(.horizontal, 30)
-                .frame(
-                    maxWidth: .infinity,
-                    minHeight: geo.size.height,
-                    alignment: .top
-                )
             }
-            .scrollIndicators(.hidden)
         }
-        .background {
-            GoalsGradient()
-                .ignoresSafeArea(edges: .all)
+        .environment(\.layoutDirection, .rightToLeft)
+        .sheet(isPresented: $showSimulator) {
+            TalMoodPicker(selectedMood: $mood)
+                .presentationDetents([.medium, .large])
         }
-        .environment(
-            \.layoutDirection,
-            .rightToLeft
-        )
-        .sheet(isPresented: $showEditGoal) {
-            GoalEditSheet(goalAmount: $goalAmount)
+        .sheet(isPresented: $showGoalEditor) {
+            TalGoalEditor(goalAmount: $goalAmount)
                 .presentationDetents([.medium])
         }
     }
 
-    private func moneyCard(
+    // MARK: - Money Cards
+
+    private func amountCard(
         title: String,
         amount: Double,
-        color: Color,
-        background: Color
+        amountColor: Color
     ) -> some View {
-        VStack(spacing: 7) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(
-                    .system(
-                        size: 14,
-                        weight: .bold
-                    )
-                )
-                .foregroundStyle(color)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(TalStyle.green)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
 
-            GoalAmount(
+            TalMoney(
                 amount: amount,
-                color: color,
-                size: 15
+                color: amountColor,
+                fontSize: 21
             )
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 70)
-        .background(background)
-        .clipShape(
-            RoundedRectangle(cornerRadius: 11)
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(15)
+        .background {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(.white.opacity(0.93))
+        }
+    }
+
+    // MARK: - Goal Card
+
+    private var goalCard: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("الهدف :")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(TalStyle.green)
+
+                Spacer()
+
+                Button {
+                    showGoalEditor = true
+                } label: {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 17))
+                        .foregroundStyle(TalStyle.green)
+                        .frame(width: 36, height: 36)
+                }
+                .buttonStyle(.plain)
+            }
+
+            TalMoney(
+                amount: goalAmount,
+                color: TalStyle.green,
+                fontSize: 28
+            )
+
+            GeometryReader { bar in
+                ZStack(alignment: .trailing) {
+                    Capsule()
+                        .fill(TalStyle.green.opacity(0.13))
+
+                    Capsule()
+                        .fill(TalStyle.lime)
+                        .frame(width: bar.size.width * progress)
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            }
+            .frame(height: 12)
+            .animation(.easeInOut(duration: 0.4), value: progress)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            RoundedRectangle(cornerRadius: 18)
+                .fill(.white.opacity(0.95))
+        }
     }
 }
 
-// MARK: - Edit Goal
+// MARK: - Animated Gradient
 
-private struct GoalEditSheet: View {
-    @Binding var goalAmount: Double
+private struct TalCornerGradient: View {
 
-    @Environment(\.dismiss)
-    private var dismiss
-
-    @State private var amountText = ""
+    @Environment(\.accessibilityReduceMotion)
+    private var reduceMotion
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section("المبلغ المستهدف") {
-                    HStack {
-                        TextField(
-                            "اكتبي مبلغ الهدف",
-                            text: $amountText
-                        )
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        Image("riyal_symbol")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                    }
-                }
-            }
-            .navigationTitle("تعديل الهدف")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(
-                    placement: .cancellationAction
-                ) {
-                    Button("إلغاء") {
-                        dismiss()
-                    }
-                }
+        GeometryReader { geo in
+            TimelineView(
+                .animation(
+                    minimumInterval: 1.0 / 20.0,
+                    paused: reduceMotion
+                )
+            ) { timeline in
 
-                ToolbarItem(
-                    placement: .confirmationAction
-                ) {
-                    Button("حفظ") {
-                        if let amount = GoalNumbers.parse(amountText),
-                           amount > 0,
-                           amount.isFinite {
-                            goalAmount = amount
-                            dismiss()
-                        }
-                    }
+                let t = reduceMotion
+                    ? 0.0
+                    : timeline.date.timeIntervalSinceReferenceDate
+
+                ZStack {
+                    TalStyle.background
+
+                    glow(
+                        color: TalStyle.lime.opacity(0.90),
+                        size: geo.size.width * 1.25
+                    )
+                    .position(
+                        x: geo.size.width + sin(t * 0.75) * 65,
+                        y: 25 + cos(t * 0.65) * 55
+                    )
+
+                    glow(
+                        color: TalStyle.green.opacity(0.22),
+                        size: geo.size.width * 1.15
+                    )
+                    .position(
+                        x: sin(t * 0.6) * 60,
+                        y: 90 + cos(t * 0.7) * 60
+                    )
+
+                    glow(
+                        color: TalStyle.lime.opacity(0.75),
+                        size: geo.size.width * 1.35
+                    )
+                    .position(
+                        x: 20 + cos(t * 0.7) * 70,
+                        y: geo.size.height - 20 + sin(t * 0.65) * 60
+                    )
                 }
-            }
-            .onAppear {
-                amountText = GoalNumbers.display(goalAmount)
+                .frame(
+                    width: geo.size.width,
+                    height: geo.size.height
+                )
+                .clipped()
             }
         }
-        .environment(
-            \.layoutDirection,
-            .rightToLeft
-        )
+        .allowsHitTesting(false)
+    }
+
+    private func glow(
+        color: Color,
+        size: CGFloat
+    ) -> some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    colors: [
+                        color.opacity(0.85),
+                        color.opacity(0.42),
+                        .clear
+                    ],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: size / 2
+                )
+            )
+            .frame(width: size, height: size)
     }
 }
 
-// MARK: - Palm Animation (No Blinking)
+// MARK: - Palm Animation
 
-private struct GoalAnimatedPalm: View {
-    let mood: GoalPalmMood
+private struct TalAnimatedPalm: View {
+
+    let imageName: String
+    let showSparkles: Bool
 
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
@@ -528,51 +420,35 @@ private struct GoalAnimatedPalm: View {
                 ? 0.0
                 : timeline.date.timeIntervalSinceReferenceDate
 
-            let slow =
-                mood == .tired ||
-                mood == .wilted
-
-            let sway = sin(
-                t * (slow ? 0.45 : 0.85)
-            ) * (slow ? 0.7 : 1.5)
-
-            let breathe = 1.0
-                + sin(t * 1.25) * 0.009
-
-            let bob = sin(t * 1.1) * 2.5
-
             ZStack {
-                Image(mood.imageName)
+                Image(imageName)
                     .resizable()
                     .scaledToFit()
-                    .scaleEffect(1.24)
-                    .scaleEffect(
-                        breathe,
-                        anchor: .bottom
-                    )
+                    .scaleEffect(2.0)
                     .rotationEffect(
-                        .degrees(sway),
+                        .degrees(sin(t * 1.2) * 2.2),
                         anchor: .bottom
                     )
-                    .offset(y: bob)
+                    .offset(y: sin(t * 1.6) * 5)
 
-                if !reduceMotion &&
-                    (mood == .growing ||
-                     mood == .blooming) {
+                if showSparkles {
+                    Image("sparkle_01")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 38, height: 38)
+                        .offset(
+                            x: -105,
+                            y: -95 + sin(t * 2) * 8
+                        )
 
-                    sparkle(
-                        "sparkle_01",
-                        x: -105,
-                        y: -85,
-                        time: t
-                    )
-
-                    sparkle(
-                        "sparkle_02",
-                        x: 105,
-                        y: -105,
-                        time: t + 1.2
-                    )
+                    Image("sparkle_02")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 30, height: 30)
+                        .offset(
+                            x: 110,
+                            y: -60 + cos(t * 2) * 8
+                        )
                 }
             }
             .frame(
@@ -581,26 +457,207 @@ private struct GoalAnimatedPalm: View {
             )
         }
     }
+}
 
-    private func sparkle(
-        _ name: String,
-        x: CGFloat,
-        y: CGFloat,
-        time: Double
-    ) -> some View {
-        Image(name)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 34, height: 34)
-            .opacity(
-                0.3 + 0.7 * abs(sin(time * 1.5))
+// MARK: - Riyal Symbol (Left of Amount)
+
+private struct TalMoney: View {
+
+    let amount: Double
+    let color: Color
+    let fontSize: CGFloat
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(TalDigits.display(amount))
+                .font(.system(size: fontSize, weight: .bold))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            Image("SaudiRiyal")
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .foregroundStyle(color)
+                .frame(
+                    width: fontSize * 0.9,
+                    height: fontSize * 0.9
+                )
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+}
+
+// MARK: - Goal Editor (Right-Aligned Input)
+
+private struct TalGoalEditor: View {
+
+    @Binding var goalAmount: Double
+
+    @Environment(\.dismiss)
+    private var dismiss
+
+    @State private var amountText = ""
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+
+                HStack {
+                    Text("المبلغ المستهدف")
+                        .font(.system(size: 15))
+                        .foregroundStyle(TalStyle.green)
+
+                    Spacer()
+                }
+
+                // Input starts from the RIGHT
+                HStack(spacing: 8) {
+
+                    TextField(
+                        "اكتب مبلغ الهدف",
+                        text: $amountText
+                    )
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .frame(maxWidth: .infinity)
+
+                    Image("SaudiRiyal")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .foregroundStyle(TalStyle.green)
+                        .frame(width: 20, height: 20)
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                .padding(14)
+                .background(
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(.white)
+                )
+
+                Spacer()
+            }
+            .padding(20)
+            .background(
+                TalStyle.background.ignoresSafeArea()
             )
-            .offset(x: x, y: y)
+            .navigationTitle("تعديل الهدف")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("حفظ") {
+                        guard let value = TalDigits.parse(amountText),
+                              value > 0,
+                              value.isFinite else {
+                            return
+                        }
+
+                        goalAmount = value
+                        dismiss()
+                    }
+                    .foregroundStyle(TalStyle.green)
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("إلغاء") {
+                        dismiss()
+                    }
+                    .foregroundStyle(TalStyle.green)
+                }
+            }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .onAppear {
+            amountText = TalDigits.display(goalAmount)
+        }
+    }
+}
+
+// MARK: - Palm Simulator
+
+private struct TalMoodPicker: View {
+
+    @Binding var selectedMood: TalMood
+
+    @Environment(\.dismiss)
+    private var dismiss
+
+    private let columns = [
+        GridItem(.flexible()),
+        GridItem(.flexible())
+    ]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                LazyVGrid(
+                    columns: columns,
+                    spacing: 14
+                ) {
+                    ForEach(TalMood.allCases, id: \.self) { mood in
+                        Button {
+                            selectedMood = mood
+                            dismiss()
+                        } label: {
+                            VStack(spacing: 8) {
+                                Image(mood.imageName)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(height: 110)
+
+                                Text(mood.title)
+                                    .font(.system(
+                                        size: 13,
+                                        weight: .medium
+                                    ))
+                                    .foregroundStyle(TalStyle.green)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(12)
+                            .background {
+                                RoundedRectangle(cornerRadius: 16)
+                                    .fill(
+                                        selectedMood == mood
+                                            ? TalStyle.lime.opacity(0.35)
+                                            : .white
+                                    )
+                            }
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 16)
+                                    .stroke(
+                                        selectedMood == mood
+                                            ? TalStyle.green
+                                            : .clear,
+                                        lineWidth: 1.5
+                                    )
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(18)
+            }
+            .background(
+                TalStyle.background.ignoresSafeArea()
+            )
+            .navigationTitle("محاكي حالات النخلة")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("إغلاق") {
+                        dismiss()
+                    }
+                    .foregroundStyle(TalStyle.green)
+                }
+            }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
 #Preview {
-    PalmView()
+    ContentView()
 }
-
-
