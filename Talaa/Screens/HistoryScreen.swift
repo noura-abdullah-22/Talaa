@@ -14,7 +14,7 @@ enum HistoryTheme {
     static let cardStroke  = Color.historyCardStroke
     static let divider     = Color.historyDivider
     static let fieldLine   = Color.historyFieldLine
-    static let accent      = Color(hex: "6B6C6C")        // لون الحقول والأيقونات
+    static let accent      = Color.historyGreen         // أخضر الحقول والأيقونات
     static let negative    = Color.historyNegative      // أحمر المبالغ
     static let tabSelected = Color.historyTabSelected
     static let cancelBg    = Color.historyCancelBg
@@ -153,11 +153,12 @@ struct HistoryScreen: View {
                 .padding(.horizontal, 22)
                 .padding(.bottom, 8)
         }
-        .blur(radius: showAdd ? 10:0)
+        // ضباب (بلر) على الصفحة الخلفية عند ظهور البوب اب
+        .blur(radius: showAdd ? 10 : 0)
         .overlay {
             if showAdd {
                 ZStack {
-                    Color.black.opacity(0.25)
+                    Color.white.opacity(0.25)
                         .ignoresSafeArea()
                         .onTapGesture { showAdd = false }
 
@@ -258,9 +259,10 @@ struct TransactionRow: View {
             Spacer()
 
             // يسار: المبلغ (الإشارة على يمين الرقم)
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 Text("-")
                 Text(item.amount)
+                RiyalSymbol(size: 15)   // رمز الريال بجانب المبلغ
             }
             .font(.system(size: 20, weight: .bold))
             .foregroundColor(HistoryTheme.negative)
@@ -268,6 +270,98 @@ struct TransactionRow: View {
         .padding(.vertical, 6)
         .padding(.leading, 13)
         .padding(.trailing, 21)
+    }
+}
+
+// MARK: - رمز الريال السعودي (الرمز الرسمي، مرسوم بالكود بدون Assets)
+struct RiyalShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 699.62, y: 1113.02))
+        p.addLine(to: CGPoint(x: 699.62, y: 1113.02))
+        p.addCurve(to: CGPoint(x: 661.22, y: 1256.39),
+                   control1: CGPoint(x: 679.56, y: 1157.5),
+                   control2: CGPoint(x: 666.3, y: 1205.77))
+        p.addLine(to: CGPoint(x: 1085.73, y: 1166.15))
+        p.addCurve(to: CGPoint(x: 1124.13, y: 1022.78),
+                   control1: CGPoint(x: 1105.79, y: 1121.68),
+                   control2: CGPoint(x: 1119.04, y: 1073.4))
+        p.addLine(to: CGPoint(x: 699.62, y: 1113.02))
+        p.closeSubpath()
+        p.move(to: CGPoint(x: 1085.73, y: 895.8))
+        p.addCurve(to: CGPoint(x: 1124.13, y: 752.43),
+                   control1: CGPoint(x: 1105.79, y: 851.33),
+                   control2: CGPoint(x: 1119.05, y: 803.05))
+        p.addLine(to: CGPoint(x: 793.45, y: 822.76))
+        p.addLine(to: CGPoint(x: 793.45, y: 687.56))
+        p.addLine(to: CGPoint(x: 1085.72, y: 625.45))
+        p.addCurve(to: CGPoint(x: 1124.12, y: 482.08),
+                   control1: CGPoint(x: 1105.78, y: 580.98),
+                   control2: CGPoint(x: 1119.04, y: 532.7))
+        p.addLine(to: CGPoint(x: 793.44, y: 552.35))
+        p.addLine(to: CGPoint(x: 793.44, y: 66.13))
+        p.addCurve(to: CGPoint(x: 661.19, y: 177.12),
+                   control1: CGPoint(x: 742.77, y: 94.58),
+                   control2: CGPoint(x: 697.77, y: 132.45))
+        p.addLine(to: CGPoint(x: 661.19, y: 580.47))
+        p.addLine(to: CGPoint(x: 528.94, y: 608.58))
+        p.addLine(to: CGPoint(x: 528.94, y: 0))
+        p.addCurve(to: CGPoint(x: 396.69, y: 110.99),
+                   control1: CGPoint(x: 478.27, y: 28.44),
+                   control2: CGPoint(x: 433.27, y: 66.32))
+        p.addLine(to: CGPoint(x: 396.69, y: 636.68))
+        p.addLine(to: CGPoint(x: 100.78, y: 699.56))
+        p.addCurve(to: CGPoint(x: 62.36, y: 842.93),
+                   control1: CGPoint(x: 80.72, y: 744.03),
+                   control2: CGPoint(x: 67.45, y: 792.31))
+        p.addLine(to: CGPoint(x: 396.69, y: 771.88))
+        p.addLine(to: CGPoint(x: 396.69, y: 942.14))
+        p.addLine(to: CGPoint(x: 38.39, y: 1018.28))
+        p.addCurve(to: CGPoint(x: -0.01, y: 1161.65),
+                   control1: CGPoint(x: 18.33, y: 1062.75),
+                   control2: CGPoint(x: 5.07, y: 1111.03))
+        p.addLine(to: CGPoint(x: 375.03, y: 1081.95))
+        p.addCurve(to: CGPoint(x: 448.86, y: 1032.71),
+                   control1: CGPoint(x: 405.56, y: 1075.6),
+                   control2: CGPoint(x: 431.8, y: 1057.55))
+        p.addLine(to: CGPoint(x: 517.64, y: 930.74))
+        p.addLine(to: CGPoint(x: 517.64, y: 930.72))
+        p.addCurve(to: CGPoint(x: 528.94, y: 893.75),
+                   control1: CGPoint(x: 524.78, y: 920.17),
+                   control2: CGPoint(x: 528.94, y: 907.45))
+        p.addLine(to: CGPoint(x: 528.94, y: 743.77))
+        p.addLine(to: CGPoint(x: 661.19, y: 715.66))
+        p.addLine(to: CGPoint(x: 661.19, y: 986.06))
+        p.addLine(to: CGPoint(x: 1085.72, y: 895.78))
+        p.closeSubpath()
+
+        // تكبير الرمز ليناسب المساحة مع الحفاظ على النسبة
+        let w = 1124.14, h = 1256.39
+        let s = min(rect.width / w, rect.height / h)
+        return p
+            .applying(CGAffineTransform(scaleX: s, y: s))
+            .offsetBy(dx: rect.minX, dy: rect.minY)
+    }
+}
+
+struct RiyalSymbol: View {
+    var size: CGFloat = 15   // الارتفاع
+
+    var body: some View {
+        if UIImage(named: "SaudiRiyal") != nil {
+            // صورة الريال الموجودة في Assets، بلون المبلغ المحيط
+            Image("SaudiRiyal")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(height: size)
+        } else {
+            // احتياط: الرمز مرسوم بالكود إذا لم توجد الصورة
+            RiyalShape()
+                .fill()
+                .aspectRatio(1124.14 / 1256.39, contentMode: .fit)
+                .frame(height: size)
+        }
     }
 }
 
@@ -448,17 +542,7 @@ struct AddPaymentView: View {
 
             // المبلغ
             FormField(label: "المبلغ") {
-                HStack {
-                    RightTextField(text: $amountText, placeholder: "أدخل المبلغ", keyboard: .decimalPad)
-
-                    Image("SaudiRiyal")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 24, height: 24)
-                        .foregroundColor(HistoryTheme.accent)
-                        .accessibilityHidden(true)
-                }
+                RightTextField(text: $amountText, placeholder: "أدخل المبلغ", keyboard: .decimalPad)
             }
 
             // الأزرار
@@ -600,7 +684,7 @@ struct RightTextField: UIViewRepresentable {
         let tf = UITextField()
         let font = UIFont.systemFont(ofSize: 14)
         tf.font = font
-        tf.textColor = UIColor(HistoryTheme.accent)
+        tf.textColor = UIColor(HistoryTheme.primary)
         tf.textAlignment = .right
         tf.semanticContentAttribute = .forceRightToLeft
         tf.keyboardType = keyboard
