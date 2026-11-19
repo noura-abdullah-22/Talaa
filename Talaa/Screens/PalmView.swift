@@ -659,5 +659,7 @@ private struct TalMoodPicker: View {
 }
 
 #Preview {
-    ContentView()
+    PalmView()
+        .safeAreaInset(edge: .bottom) { AppTabBar(selected: .constant(1)) }
+        .environment(\.layoutDirection, .rightToLeft)
 }

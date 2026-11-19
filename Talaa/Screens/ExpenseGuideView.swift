@@ -33,8 +33,6 @@ struct ExpenseGuideView: View {
     @State private var showRangeSheet = false
     @State private var startDate = Date()
     @State private var endDate = Date()
-    @State private var selectedTab: Int = 0   // 0 = الرئيسة
-
     // ترتيب القطع في الدائرة (يبدأ من الأعلى باتجاه عقارب الساعة)
     private let chartData: [ExpenseCategory] = [
         .init(name: "المنزل",             amount: 1200, color: .darkGreen),
@@ -62,7 +60,6 @@ struct ExpenseGuideView: View {
             legend
             Spacer(minLength: 16)
             statCards
-            tabBar
         }
         .background(Color.appBackground.ignoresSafeArea())
         .environment(\.layoutDirection, .rightToLeft)
@@ -241,43 +238,6 @@ struct ExpenseGuideView: View {
         .padding(.bottom, 14)
     }
 
-    // MARK: Tab bar
-    private var tabBar: some View {
-        HStack(spacing: 0) {
-            tabItem(index: 0, title: "الرئيسة", icon: "house.fill")
-            tabItem(index: 1, title: "الأهداف", icon: "target")
-            tabItem(index: 2, title: "السجل",   icon: "clock.arrow.circlepath")
-        }
-        .padding(4)
-        .background(
-            Capsule()
-                .fill(Color(white: 0.96))
-                .overlay(Capsule().stroke(Color.black.opacity(0.06), lineWidth: 1))
-                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
-        )
-        .padding(.horizontal, 20)
-        .padding(.bottom, 2)
-    }
-
-    private func tabItem(index: Int, title: String, icon: String) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.2)) { selectedTab = index }
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: icon)
-                    .font(.system(size: 24, weight: .semibold))
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold))
-            }
-            .foregroundColor(.darkGreen)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .background(
-                Capsule().fill(selectedTab == index ? Color.black.opacity(0.1) : .clear)
-            )
-        }
-    }
-
     // MARK: Helpers
     private func money(_ value: Double) -> String {
         arabicNumber(String(format: "%.2f", value))
@@ -308,7 +268,7 @@ private extension View {
             )
     }
 }
-
 #Preview {
     ExpenseGuideView()
+        .safeAreaInset(edge: .bottom) { AppTabBar(selected: .constant(0)) }
 }
