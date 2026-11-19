@@ -32,7 +32,26 @@ struct OnboardingView: View {
             }
             .transition(.push(from: .trailing))
 
-            PageDots(count: 4, current: page) { page = $0 }                .padding(.bottom, 24)
+            PageDots(count: 4, current: page) { page = $0 }
+                .padding(.bottom, 24)
+        }
+        // سهم الرجوع: يطلع من الصفحة الثانية وطالع
+        .overlay(alignment: .topLeading) {
+            if page > 0 {
+                Button {
+                    page -= 1
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Color.appPrimary)
+                        .frame(width: 44, height: 44)
+                        .background(.white, in: Circle())
+                        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
+                }
+                .padding(.leading, 16)
+                .padding(.top, 4)
+                .transition(.opacity)
+            }
         }
         .animation(.easeInOut(duration: 0.3), value: page)
         .environment(\.layoutDirection, .rightToLeft)

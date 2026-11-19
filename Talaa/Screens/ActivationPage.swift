@@ -3,6 +3,9 @@ import SwiftUI
 struct ActivationPage: View {
     let onFinish: () -> Void
 
+    // رقم الخطوة اللي وصلها المستخدم (١، ٢، ٣)
+    @State private var step = 1
+
     var body: some View {
         VStack(spacing: 0) {
             Text("فعّلها مرة وحدة بس")
@@ -20,42 +23,60 @@ struct ActivationPage: View {
                     title: "سوّ الأتمتة",
                     details: [
                         "افتح Shortcuts ← Automation ← +",
-                        
                         "اختر Wallet وحدد بطاقاتك",
-                        
                         "اختر Run Immediately"
                     ],
-                    image: "ShortcutsIcon"                )
-                StepCard(
-                    number: "٢",
-                    title: "اربطها بالتطبيق",
-                    details: [
-                        "اضغط New Blank Automation",
-                        "اختر سجّل مصروف من تطبيقنا"
-                    ],
-                    icon: "link"
+                    image: "ShortcutsIcon"
                 )
-                StepCard(
-                    number: "٣",
-                    title: "حدد المعلومات",
-                    details: [
-                        "المبلغ ← Amount، المحل ← Merchant",
-                        "اضغط Done"
-                    ],
-                    icon: "square.and.pencil"
-                )
+
+                if step >= 2 {
+                    StepCard(
+                        number: "٢",
+                        title: "اربطها بالتطبيق",
+                        details: [
+                            "اضغط New Blank Automation",
+                            "اختر سجّل مصروف من تطبيقنا"
+                        ],
+                        icon: "link"
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
+                if step >= 3 {
+                    StepCard(
+                        number: "٣",
+                        title: "حدد المعلومات",
+                        details: [
+                            "المبلغ ← Amount، المحل ← Merchant",
+                            "اضغط Done"
+                        ],
+                        icon: "square.and.pencil"
+                    )
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
             .padding(.top, 32)
 
-            Text("يبدأ تسجيل عملياتك المدعومة بعد تفعيل التتبع، بدون استيراد عملياتك السابقة")
-                .font(.system(size: 13))
-                .foregroundStyle(Color.appSecondaryText)
-                .multilineTextAlignment(.center)
-                .padding(.top, 12)
+            if step >= 3 {
+                Text("يبدأ تسجيل عملياتك المدعومة بعد تفعيل التتبع، بدون استيراد عملياتك السابقة")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.appSecondaryText)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 12)
+                    .transition(.opacity)
+            }
 
             Spacer()
 
-            PrimaryButton(title: "فعّلتها، يلا نبدأ", action: onFinish)
+            PrimaryButton(title: step < 3 ? "التالي" : "فعّلتها، يلا نبدأ") {
+                if step < 3 {
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        step += 1
+                    }
+                } else {
+                    onFinish()
+                }
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 40)
