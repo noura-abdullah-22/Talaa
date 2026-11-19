@@ -5,7 +5,7 @@ extension Color {
     static let appBackground = Color(hex: "F8FAF7")   // الخلفية 60%
     static let appPrimary    = Color(hex: "154326")   // الأخضر الغامق 30%
     static let appAccent     = Color(hex: "DCFA76")   // الأخضر الفاتح 10%
-    static let appSecondaryText = Color(hex: "7A6E5A") // النص الرمادي
+    static let appSecondaryText = Color(hex: "6B6C6C") // النص الرمادي
     // ألوان السجل (HistoryScreen)
     static let historyCardStroke  = Color(hex: "DCDDD8")
     static let historyDivider     = Color(hex: "EEF0EC")

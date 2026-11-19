@@ -14,7 +14,8 @@ enum HistoryTheme {
     static let cardStroke  = Color.historyCardStroke
     static let divider     = Color.historyDivider
     static let fieldLine   = Color.historyFieldLine
-    static let accent      = Color.historyGreen         // أخضر الحقول والأيقونات
+    static let accent      = Color.historyGreen         // أخضر الأيقونات
+    static let inputGray   = Color(red: 107 / 255, green: 108 / 255, blue: 108 / 255)  // رمادي قيم الإدخال
     static let negative    = Color.historyNegative      // أحمر المبالغ
     static let tabSelected = Color.historyTabSelected
     static let cancelBg    = Color.historyCancelBg
@@ -114,8 +115,17 @@ enum Sample {
 
 // MARK: - Screen
 struct HistoryScreen: View {
+    @State private var selectedTab = 2   // السجل
     @State private var transactions: [PaymentItem] = Sample.make()
     @State private var showAdd = false
+
+    /// false (الافتراضي): الشريط السفلي يأتي من ContentView الخاص بالفريق
+    /// true: يعرض شريطه الخاص (للتجربة المنفردة فقط)
+    var showsBottomBar: Bool = false
+
+    init(showsBottomBar: Bool = false) {
+        self.showsBottomBar = showsBottomBar
+    }
 
     // التجميع حسب اليوم، الأحدث أولاً (ويظهر "اليوم" دائماً مع الزر)
     private var groups: [TransactionGroup] {
@@ -133,7 +143,7 @@ struct HistoryScreen: View {
     }
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             HistoryTheme.background.ignoresSafeArea()
 
             ScrollView {
@@ -145,7 +155,13 @@ struct HistoryScreen: View {
                 .padding(.leading, 32)    // يمين (RTL)
                 .padding(.trailing, 26)   // يسار (RTL)
                 .padding(.top, 56)
-                .padding(.bottom, 24)
+                .padding(.bottom, 120)
+            }
+
+            if showsBottomBar {
+                BottomBar(selected: $selectedTab)
+                    .padding(.horizontal, 22)
+                    .padding(.bottom, 8)
             }
         }
         // ضباب (بلر) على الصفحة الخلفية عند ظهور البوب اب
@@ -360,10 +376,53 @@ struct RiyalSymbol: View {
     }
 }
 
+// MARK: - Bottom bar
+struct BottomBar: View {
+    @Binding var selected: Int
+
+    // الترتيب في RTL: الأول يمين
+    private let tabs: [(icon: String, title: String)] = [
+        ("house.fill", "الرئيسية"),
+        ("target", "الأهداف"),
+        ("clock.arrow.circlepath", "السجل")
+    ]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(tabs.indices, id: \.self) { i in
+                Button {
+                    selected = i
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: tabs[i].icon)
+                            .font(.system(size: 24, weight: .semibold))
+                        Text(tabs[i].title)
+                            .font(.system(size: 11, weight: .semibold))
+                    }
+                    .foregroundColor(selected == i ? Color(hex: "111111") : HistoryTheme.primary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 52)
+                    .background(selected == i ? HistoryTheme.tabSelected : Color.clear)
+                    .clipShape(Capsule())
+                }
+            }
+        }
+        .padding(4)
+        .background(
+            Capsule().fill(
+                LinearGradient(
+                    colors: [Color(hex: "EDEDEB"), Color.white, Color(hex: "F2F2F0")],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+        )
+        .overlay(Capsule().stroke(HistoryTheme.cardStroke, lineWidth: 1))
+    }
+}
+
 #Preview {
-    HistoryScreen()
-        .safeAreaInset(edge: .bottom) { AppTabBar(selected: .constant(2)) }
-        .environment(\.layoutDirection, .rightToLeft)
+    HistoryScreen(showsBottomBar: true)
 }
 
 
@@ -468,11 +527,12 @@ struct AddPaymentView: View {
                 } label: {
                     HStack {
                         Text(date.map { Fmt.fullDate($0) } ?? "اختر اليوم")
+                            .foregroundColor(HistoryTheme.inputGray)
                         Spacer()
                         Image(systemName: "calendar")
                             .font(.system(size: 18))
+                            .foregroundColor(HistoryTheme.accent)
                     }
-                    .foregroundColor(HistoryTheme.accent)
                 }
             }
 
@@ -484,11 +544,12 @@ struct AddPaymentView: View {
                 } label: {
                     HStack {
                         Text(time.map { Fmt.time($0) } ?? "اختر الوقت")
+                            .foregroundColor(HistoryTheme.inputGray)
                         Spacer()
                         Image(systemName: "clock")
                             .font(.system(size: 18))
+                            .foregroundColor(HistoryTheme.accent)
                     }
-                    .foregroundColor(HistoryTheme.accent)
                 }
             }
 
@@ -642,7 +703,7 @@ struct RightTextField: UIViewRepresentable {
         tf.keyboardType = keyboard
         tf.attributedPlaceholder = NSAttributedString(
             string: placeholder,
-            attributes: [.foregroundColor: UIColor(HistoryTheme.accent), .font: font]
+            attributes: [.foregroundColor: UIColor(HistoryTheme.inputGray), .font: font]
         )
         tf.delegate = context.coordinator
         tf.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
@@ -663,3 +724,4 @@ struct RightTextField: UIViewRepresentable {
         func textFieldShouldReturn(_ tf: UITextField) -> Bool { tf.resignFirstResponder() }
     }
 }
+
