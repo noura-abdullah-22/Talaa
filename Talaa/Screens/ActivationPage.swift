@@ -6,6 +6,14 @@ struct ActivationPage: View {
     // رقم الخطوة اللي وصلها المستخدم (١، ٢، ٣)
     @State private var step = 1
 
+    // دخول البطاقة: تظهر تدريجياً وهي طالعة من مسافة قصيرة تحت
+    private var stepTransition: AnyTransition {
+        .asymmetric(
+            insertion: .opacity.combined(with: .offset(y: 16)),
+            removal: .opacity
+        )
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Text("فعّلها مرة وحدة بس")
@@ -39,7 +47,7 @@ struct ActivationPage: View {
                         ],
                         icon: "link"
                     )
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(stepTransition)
                 }
 
                 if step >= 3 {
@@ -52,7 +60,7 @@ struct ActivationPage: View {
                         ],
                         icon: "square.and.pencil"
                     )
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(stepTransition)
                 }
             }
             .padding(.top, 32)
@@ -62,15 +70,23 @@ struct ActivationPage: View {
                     .font(.system(size: 13))
                     .foregroundStyle(Color.appSecondaryText)
                     .multilineTextAlignment(.center)
-                    .padding(.top, 12)
-                    .transition(.opacity)
+                    .lineSpacing(4)
+                    .padding(.horizontal, 12)
+                    // مسافة متوسطة عن بطاقة "حدد المعلومات": لا قريبة ولا بعيدة
+                    .padding(.top, 24)
+                    // تطلع بعد البطاقة بلحظة عشان تبان طبيعية
+                    .transition(
+                        .opacity
+                            .animation(.easeInOut(duration: 0.6).delay(0.35))
+                    )
             }
 
             Spacer()
 
             PrimaryButton(title: step < 3 ? "التالي" : "فعّلتها، يلا نبدأ") {
                 if step < 3 {
-                    withAnimation(.easeInOut(duration: 0.35)) {
+                    // أبطأ وأنعم: البطاقة تتدرّج بهدوء بدل ما تقفز
+                    withAnimation(.smooth(duration: 0.8)) {
                         step += 1
                     }
                 } else {

@@ -43,6 +43,14 @@ enum Fmt {
         String(s.map { toArabic[$0] ?? $0 })
     }
 
+    /// للإدخال: يحوّل الأرقام الإنجليزية لعربية والفاصلة العشرية لـ "٫"
+    static func arabicInput(_ s: String) -> String {
+        String(s.map { ch -> Character in
+            if ch == "." || ch == "," { return "٫" }
+            return toArabic[ch] ?? ch
+        })
+    }
+
     static func time(_ d: Date) -> String {
         let c = cal.dateComponents([.hour, .minute], from: d)
         let h = c.hour ?? 0, m = c.minute ?? 0
@@ -116,9 +124,21 @@ struct TransactionGroup: Identifiable {
 struct HistoryScreen: View {
     @State private var selectedTab = 2   // السجل
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
+    @Environment(\.modelContext) private var modelContext
     @State private var showAdd = false
+    @State private var editingExpense: Expense?
 
-    private var transactions: [PaymentItem] { expenses.map(PaymentItem.init(expense:)) }
+    private func expense(for id: AnyHashable) -> Expense? {
+        expenses.first { AnyHashable($0.persistentModelID) == id }
+    }
+
+    private func delete(_ id: AnyHashable) {
+        guard let expense = expense(for: id) else { return }
+        modelContext.delete(expense)
+        try? modelContext.save()
+    }
+
+    private var transactions: [PaymentItem] { expenses.map { PaymentItem(expense: $0) } }
 
     /// false (الافتراضي): الشريط السفلي يأتي من ContentView الخاص بالفريق
     /// true: يعرض شريطه الخاص (للتجربة المنفردة فقط)
@@ -150,7 +170,12 @@ struct HistoryScreen: View {
             ScrollView {
                 VStack(spacing: 44) {
                     ForEach(groups) { group in
-                        GroupSection(group: group) { showAdd = true }
+                        GroupSection(
+                            group: group,
+                            onAdd: { showAdd = true },
+                            onEdit: { editingExpense = expense(for: $0) },
+                            onDelete: { delete($0) }
+                        )
                     }
                 }
                 .padding(.leading, 32)    // يمين (RTL)
@@ -166,22 +191,29 @@ struct HistoryScreen: View {
             }
         }
         // ضباب (بلر) على الصفحة الخلفية عند ظهور البوب اب
-        .blur(radius: showAdd ? 10 : 0)
+        .blur(radius: (showAdd || editingExpense != nil) ? 10 : 0)
         .overlay {
-            if showAdd {
+            if showAdd || editingExpense != nil {
                 ZStack {
                     Color.white.opacity(0.25)
                         .ignoresSafeArea()
-                        .onTapGesture { showAdd = false }
+                        .onTapGesture { closePopup() }
 
-                    AddPaymentView(onClose: { showAdd = false })
+                    AddPaymentView(editing: editingExpense, onClose: closePopup)
+                        .id(editingExpense?.persistentModelID)
                 }
                 .transition(.opacity)
             }
         }
         .animation(.easeInOut(duration: 0.2), value: showAdd)
+        .animation(.easeInOut(duration: 0.2), value: editingExpense != nil)
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "ar"))
+    }
+
+    private func closePopup() {
+        showAdd = false
+        editingExpense = nil
     }
 }
 
@@ -189,6 +221,8 @@ struct HistoryScreen: View {
 struct GroupSection: View {
     let group: TransactionGroup
     let onAdd: () -> Void
+    var onEdit: (AnyHashable) -> Void = { _ in }
+    var onDelete: (AnyHashable) -> Void = { _ in }
 
     var body: some View {
         VStack(spacing: 20) {
@@ -209,7 +243,7 @@ struct GroupSection: View {
                         }
                         .foregroundColor(.white)
                         .padding(.horizontal, 14)
-                        .padding(.vertical, 5)
+                        .frame(height: 44)
                         .background(HistoryTheme.primary)
                         .clipShape(Capsule())
                     }
@@ -220,6 +254,20 @@ struct GroupSection: View {
                 VStack(spacing: 0) {
                     ForEach(Array(group.items.enumerated()), id: \.element.id) { index, item in
                         TransactionRow(item: item)
+                            .contentShape(Rectangle())
+                            // ضغطة مطوّلة: تعديل أو حذف
+                            .contextMenu {
+                                Button {
+                                    onEdit(item.id)
+                                } label: {
+                                    Label("تعديل", systemImage: "pencil")
+                                }
+                                Button(role: .destructive) {
+                                    onDelete(item.id)
+                                } label: {
+                                    Label("حذف", systemImage: "trash")
+                                }
+                            }
                         if index < group.items.count - 1 {
                             Rectangle()
                                 .fill(HistoryTheme.divider)
@@ -438,6 +486,8 @@ enum PickerKind: Identifiable {
 
 // MARK: - Add payment screen
 struct AddPaymentView: View {
+    /// لو فيه مصروف هنا نعدّله، ولو nil نضيف مصروف جديد
+    var editing: Expense? = nil
     let onClose: () -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -473,6 +523,17 @@ struct AddPaymentView: View {
         }
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "ar"))
+        .onAppear(perform: fillFromEditing)
+    }
+
+    // في وضع التعديل نعبّي الحقول ببيانات المصروف
+    private func fillFromEditing() {
+        guard let expense = editing else { return }
+        date = expense.date
+        time = expense.date
+        details = expense.merchant
+        method = PaymentMethod.allCases.first { $0.title == expense.method } ?? .cash
+        amountText = Fmt.amount(expense.amount)
     }
 
     // MARK: Card
@@ -480,11 +541,11 @@ struct AddPaymentView: View {
         VStack(alignment: .leading, spacing: 26) {
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("المدفوعات الإضافية")
+                Text(editing == nil ? "المدفوعات الإضافية" : "تعديل المصروف")
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(HistoryTheme.primary)
 
-                Text("أضف المدفوعات الإضافية مثل الكاش والتحويل")
+                Text(editing == nil ? "أضف المدفوعات الإضافية مثل الكاش والتحويل" : "عدّل بيانات المصروف واحفظ التغييرات")
                     .font(.system(size: 16))
                     .foregroundColor(HistoryTheme.primary)
                     .multilineTextAlignment(.leading)
@@ -556,12 +617,13 @@ struct AddPaymentView: View {
             // المبلغ
             FormField(label: "المبلغ") {
                 RightTextField(text: $amountText, placeholder: "أدخل المبلغ", keyboard: .decimalPad)
+                    .arabicDigits($amountText)
             }
 
             // الأزرار
             VStack(spacing: 16) {
                 Button(action: save) {
-                    Text("إضافة")
+                    Text(editing == nil ? "إضافة" : "حفظ")
                         .font(.system(size: 17, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -639,14 +701,26 @@ struct AddPaymentView: View {
         let trimmed = details.trimmingCharacters(in: .whitespacesAndNewlines)
         let title = trimmed.isEmpty ? "مدفوعات إضافية" : trimmed
 
-        // نحفظه في نفس قاعدة البيانات اللي يكتب فيها الـ Shortcut
-        modelContext.insert(Expense(
-            amount: value,
-            merchant: title,
-            date: full,
-            category: SpendingCategory.guess(from: title).rawValue,
-            method: method.title
-        ))
+        if let expense = editing {
+            // تعديل مصروف موجود (من الـ Shortcut أو يدوي)
+            expense.amount = value
+            expense.merchant = title
+            expense.date = full
+            expense.category = SpendingCategory.guess(from: title).rawValue
+            // نحفظ طريقة الدفع فقط لو كان يدوي أصلاً أو المستخدم غيّرها
+            if !expense.method.isEmpty || method != .cash {
+                expense.method = method.title
+            }
+        } else {
+            // نحفظه في نفس قاعدة البيانات اللي يكتب فيها الـ Shortcut
+            modelContext.insert(Expense(
+                amount: value,
+                merchant: title,
+                date: full,
+                category: SpendingCategory.guess(from: title).rawValue,
+                method: method.title
+            ))
+        }
         try? modelContext.save()
         onClose()
     }

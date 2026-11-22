@@ -106,13 +106,19 @@ struct ExpenseGuideView: View {
     private var operationsCount: Int { filteredExpenses.count }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            filterChips
-            pieChart
-            legend
-            Spacer(minLength: 16)
-            statCards
+        // الصفحة قابلة للتمرير، ولو المحتوى أقصر من الشاشة تبقى البطاقات تحت
+        GeometryReader { geo in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    header
+                    filterChips
+                    pieChart
+                    legend
+                    Spacer(minLength: 16)
+                    statCards
+                }
+                .frame(minHeight: geo.size.height)
+            }
         }
         .background(AppGradientBackground())
         .environment(\.layoutDirection, .rightToLeft)
@@ -314,7 +320,8 @@ struct ExpenseGuideView: View {
     private func arabicNumber(_ text: String) -> String {
         let map: [Character: Character] = [
             "0": "٠", "1": "١", "2": "٢", "3": "٣", "4": "٤",
-            "5": "٥", "6": "٦", "7": "٧", "8": "٨", "9": "٩"
+            "5": "٥", "6": "٦", "7": "٧", "8": "٨", "9": "٩",
+            ".": "٫"   // الفاصلة العشرية العربية
         ]
         return String(text.map { map[$0] ?? $0 })
     }

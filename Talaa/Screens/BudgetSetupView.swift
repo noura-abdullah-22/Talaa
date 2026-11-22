@@ -26,6 +26,18 @@ struct BudgetSetupView: View {
         blue: 108 / 255
     )
 
+    // نفس الأخضر المستخدم في صفحة EditBudgetView
+    private let filledGreen = Color(
+        red: 74 / 255,
+        green: 86 / 255,
+        blue: 35 / 255
+    )
+
+    // رمادي وهو فاضي، وأخضر أول ما المستخدم يدخل قيمة
+    private func inputColor(_ text: String) -> Color {
+        text.isEmpty ? inputGray : filledGreen
+    }
+
     var body: some View {
         ZStack {
             AppGradientBackground()
@@ -57,7 +69,8 @@ struct BudgetSetupView: View {
                                         .foregroundColor(inputGray)
                                 )
                                 .keyboardType(.decimalPad)
-                                .foregroundColor(inputGray)
+                                .arabicDigits($monthlyIncome)
+                                .foregroundColor(inputColor(monthlyIncome))
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -66,7 +79,7 @@ struct BudgetSetupView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
-                                    .foregroundColor(inputGray)
+                                    .foregroundColor(inputColor(monthlyIncome))
                             }
                         }
 
@@ -93,12 +106,12 @@ struct BudgetSetupView: View {
                                 }
                                 .pickerStyle(.menu)
                                 .labelsHidden()
-                                .tint(inputGray)
+                                .tint(incomeDay == 0 ? inputGray : filledGreen)
 
                                 Spacer(minLength: 8)
 
                                 Image(systemName: "calendar")
-                                    .foregroundColor(inputGray)
+                                    .foregroundColor(incomeDay == 0 ? inputGray : filledGreen)
                             }
                         }
 
@@ -117,7 +130,8 @@ struct BudgetSetupView: View {
                                         .foregroundColor(inputGray)
                                 )
                                 .keyboardType(.decimalPad)
-                                .foregroundColor(inputGray)
+                                .arabicDigits($dailyBudget)
+                                .foregroundColor(inputColor(dailyBudget))
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -126,7 +140,7 @@ struct BudgetSetupView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
-                                    .foregroundColor(inputGray)
+                                    .foregroundColor(inputColor(dailyBudget))
                             }
                         }
 
@@ -145,7 +159,8 @@ struct BudgetSetupView: View {
                                         .foregroundColor(inputGray)
                                 )
                                 .keyboardType(.decimalPad)
-                                .foregroundColor(inputGray)
+                                .arabicDigits($savingsGoal)
+                                .foregroundColor(inputColor(savingsGoal))
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -154,7 +169,7 @@ struct BudgetSetupView: View {
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
-                                    .foregroundColor(inputGray)
+                                    .foregroundColor(inputColor(savingsGoal))
                             }
                         }
                     }
@@ -187,9 +202,10 @@ struct BudgetSetupView: View {
 }
 
 #Preview {
+    // حقلين معبّيين (أخضر) وحقلين فاضيين (رمادي) عشان يبان الفرق
     BudgetSetupView(
-        monthlyIncome: .constant(""),
-        incomeDay: .constant(0),
+        monthlyIncome: .constant("٨٠٠"),
+        incomeDay: .constant(27),
         dailyBudget: .constant(""),
         savingsGoal: .constant("")
     )

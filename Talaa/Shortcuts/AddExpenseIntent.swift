@@ -6,6 +6,9 @@ struct AddExpenseIntent: AppIntent {
     static var title: LocalizedStringResource = "سجّل مصروف"
     static var description = IntentDescription("يسجّل مصروف جديد في طلع")
 
+    // يشتغل بالخلفية بدون ما يفتح التطبيق
+    static var openAppWhenRun: Bool = false
+
     // المعلومات اللي ياخذها من Shortcuts
     @Parameter(title: "المبلغ")
     var amount: IntentCurrencyAmount
@@ -24,6 +27,23 @@ struct AddExpenseIntent: AppIntent {
         context.insert(expense)
         try context.save()
 
-        return .result(dialog: "انسجل \(value, format: .number) ريال من \(merchant) في \(category.rawValue) 🌴")
+        // المبلغ بأرقام عربية مهما كانت لغة الجوال
+        let amountText = Fmt.amount(value)
+        return .result(dialog: "انسجل \(amountText) ريال من \(merchant) في \(category.rawValue) 🌴")
+    }
+}
+
+// يخلي "سجّل مصروف" يطلع تلقائياً في تطبيق Shortcuts وفي Siri
+struct TalaaShortcuts: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(
+            intent: AddExpenseIntent(),
+            phrases: [
+                "سجّل مصروف في \(.applicationName)",
+                "Add expense in \(.applicationName)"
+            ],
+            shortTitle: "سجّل مصروف",
+            systemImageName: "creditcard"
+        )
     }
 }

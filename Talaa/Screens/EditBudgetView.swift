@@ -67,6 +67,7 @@ struct EditBudgetView: View {
                                     text: $monthlyIncome
                                 )
                                 .keyboardType(.decimalPad)
+                                .arabicDigits($monthlyIncome)
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -123,6 +124,7 @@ struct EditBudgetView: View {
                                     text: $dailyBudget
                                 )
                                 .keyboardType(.decimalPad)
+                                .arabicDigits($dailyBudget)
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 
@@ -147,6 +149,7 @@ struct EditBudgetView: View {
                                     text: $savingsGoal
                                 )
                                 .keyboardType(.decimalPad)
+                                .arabicDigits($savingsGoal)
                                 .environment(\.layoutDirection, .leftToRight)
                                 .multilineTextAlignment(.trailing)
 

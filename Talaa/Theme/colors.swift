@@ -1,5 +1,17 @@
 import SwiftUI
 
+extension View {
+    /// أي رقم ينكتب في الحقل يتحوّل فوراً لأرقام عربية (١٢٣ بدل 123)
+    func arabicDigits(_ text: Binding<String>) -> some View {
+        onChange(of: text.wrappedValue) { _, newValue in
+            let converted = Fmt.arabicInput(newValue)
+            if converted != newValue {
+                text.wrappedValue = converted
+            }
+        }
+    }
+}
+
 extension Color {
     // ألوان التطبيق
     static let appBackground = Color(hex: "F8FAF7")   // الخلفية 60%
