@@ -27,12 +27,7 @@ struct EditBudgetView: View {
 
     var body: some View {
         ZStack {
-            Color(
-                red: 247 / 255,
-                green: 249 / 255,
-                blue: 247 / 255
-            )
-            .ignoresSafeArea()
+            AppGradientBackground()
 
             VStack(spacing: 0) {
                 ScrollView {
@@ -174,6 +169,7 @@ struct EditBudgetView: View {
                     savedDay = incomeDay
                     savedDailyBudget = dailyBudget
                     savedSavingsGoal = savingsGoal
+                    dismiss()
                 } label: {
                     Text("حفظ التغييرات")
                         .font(.headline)

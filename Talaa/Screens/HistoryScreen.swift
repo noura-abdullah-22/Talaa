@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import UIKit
 
 
@@ -81,13 +82,26 @@ enum Fmt {
 
 // MARK: - Model
 struct PaymentItem: Identifiable {
-    let id = UUID()
+    var id: AnyHashable = UUID()
     let title: String
     let tag: String        // سحب نقدي / كاش / تحويل ...
     let date: Date         // التاريخ + الوقت
     let amount: String     // الرقم فقط، تتم إضافة علامة (-) تلقائياً
 
     var time: String { Fmt.time(date) }
+}
+
+extension PaymentItem {
+    // تحويل المصروف المحفوظ لشكل الصف في السجل
+    init(expense: Expense) {
+        self.init(
+            id: expense.persistentModelID,
+            title: expense.merchant,
+            tag: expense.method.isEmpty ? expense.category : expense.method,
+            date: expense.date,
+            amount: Fmt.amount(expense.amount)
+        )
+    }
 }
 
 struct TransactionGroup: Identifiable {
@@ -97,27 +111,14 @@ struct TransactionGroup: Identifiable {
     let showsAddButton: Bool
 }
 
-enum Sample {
-    static func make() -> [PaymentItem] {
-        func at(_ daysAgo: Int, _ h: Int, _ m: Int) -> Date {
-            let d = Fmt.cal.date(byAdding: .day, value: -daysAgo, to: Date())!
-            return Fmt.cal.date(bySettingHour: h, minute: m, second: 0, of: d)!
-        }
-        return [
-            PaymentItem(title: "سحب نقدي - مصروف الراجحي", tag: "سحب نقدي", date: at(0, 22, 45), amount: "٥٠"),
-            PaymentItem(title: "أسواق التميمي", tag: "بقالة ومؤن", date: at(0, 15, 25), amount: "٢٨"),
-            PaymentItem(title: "إكسير البن", tag: "سحب نقدي", date: at(1, 22, 45), amount: "٣٨"),
-            PaymentItem(title: "أسواق التميمي", tag: "بقالة ومؤن", date: at(1, 15, 25), amount: "٦٨٠")
-        ]
-    }
-}
-
 
 // MARK: - Screen
 struct HistoryScreen: View {
     @State private var selectedTab = 2   // السجل
-    @State private var transactions: [PaymentItem] = Sample.make()
+    @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
     @State private var showAdd = false
+
+    private var transactions: [PaymentItem] { expenses.map(PaymentItem.init(expense:)) }
 
     /// false (الافتراضي): الشريط السفلي يأتي من ContentView الخاص بالفريق
     /// true: يعرض شريطه الخاص (للتجربة المنفردة فقط)
@@ -144,7 +145,7 @@ struct HistoryScreen: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            HistoryTheme.background.ignoresSafeArea()
+            AppGradientBackground()
 
             ScrollView {
                 VStack(spacing: 44) {
@@ -173,10 +174,7 @@ struct HistoryScreen: View {
                         .ignoresSafeArea()
                         .onTapGesture { showAdd = false }
 
-                    AddPaymentView(
-                        onSave: { transactions.append($0) },
-                        onClose: { showAdd = false }
-                    )
+                    AddPaymentView(onClose: { showAdd = false })
                 }
                 .transition(.opacity)
             }
@@ -254,7 +252,7 @@ struct TransactionRow: View {
 
                 HStack(spacing: 6) {
                     Text(item.tag)
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 12, weight: .bold))
                         .foregroundColor(HistoryTheme.primary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 1.5)
@@ -262,7 +260,7 @@ struct TransactionRow: View {
                         .clipShape(Capsule())
 
                     Text(item.time)
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                         .foregroundColor(HistoryTheme.secondary)
                 }
             }
@@ -397,7 +395,7 @@ struct BottomBar: View {
                         Image(systemName: tabs[i].icon)
                             .font(.system(size: 24, weight: .semibold))
                         Text(tabs[i].title)
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.system(size: 12, weight: .semibold))
                     }
                     .foregroundColor(selected == i ? Color(hex: "111111") : HistoryTheme.primary)
                     .frame(maxWidth: .infinity)
@@ -423,6 +421,7 @@ struct BottomBar: View {
 
 #Preview {
     HistoryScreen(showsBottomBar: true)
+        .modelContainer(for: Expense.self, inMemory: true)
 }
 
 
@@ -439,8 +438,9 @@ enum PickerKind: Identifiable {
 
 // MARK: - Add payment screen
 struct AddPaymentView: View {
-    let onSave: (PaymentItem) -> Void
     let onClose: () -> Void
+
+    @Environment(\.modelContext) private var modelContext
 
     @State private var date: Date?
     @State private var time: Date?
@@ -636,13 +636,18 @@ struct AddPaymentView: View {
                                 second: 0,
                                 of: day) ?? day
 
-        let title = details.trimmingCharacters(in: .whitespacesAndNewlines)
-        onSave(PaymentItem(
-            title: title.isEmpty ? "مدفوعات إضافية" : title,
-            tag: method.title,
+        let trimmed = details.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = trimmed.isEmpty ? "مدفوعات إضافية" : trimmed
+
+        // نحفظه في نفس قاعدة البيانات اللي يكتب فيها الـ Shortcut
+        modelContext.insert(Expense(
+            amount: value,
+            merchant: title,
             date: full,
-            amount: Fmt.amount(value)
+            category: SpendingCategory.guess(from: title).rawValue,
+            method: method.title
         ))
+        try? modelContext.save()
         onClose()
     }
 }
@@ -682,8 +687,9 @@ struct FormField<Content: View>: View {
     ZStack {
         HistoryTheme.background.ignoresSafeArea()
         Color.black.opacity(0.35).ignoresSafeArea()
-        AddPaymentView(onSave: { _ in }, onClose: {})
+        AddPaymentView(onClose: {})
     }
+    .modelContainer(for: Expense.self, inMemory: true)
 }
 
 

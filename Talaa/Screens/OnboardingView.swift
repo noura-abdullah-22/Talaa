@@ -5,10 +5,11 @@ struct OnboardingView: View {
 
     @State private var page = 0
 
-    // بيانات صفحة الميزانية
-    @State private var monthlyIncome = ""
-    @State private var incomeDay = 0
-    @State private var dailyBudget = ""
+    // بيانات صفحة الميزانية (تنحفظ وتنقرا من باقي الشاشات)
+    @AppStorage(BudgetKeys.monthlyIncome) private var monthlyIncome = ""
+    @AppStorage(BudgetKeys.incomeDay) private var incomeDay = 0
+    @AppStorage(BudgetKeys.dailyBudget) private var dailyBudget = ""
+    @AppStorage(BudgetKeys.goalAmount) private var goalAmount = 2000.0
     @State private var savingsGoal = ""
 
     var body: some View {
@@ -25,7 +26,13 @@ struct OnboardingView: View {
                         incomeDay: $incomeDay,
                         dailyBudget: $dailyBudget,
                         savingsGoal: $savingsGoal
-                    ) { page = 3 }
+                    ) {
+                        // هدف الادخار يروح لشاشة النخلة
+                        if let goal = Fmt.parse(savingsGoal), goal > 0 {
+                            goalAmount = goal
+                        }
+                        page = 3
+                    }
                 default:
                     ActivationPage(onFinish: onFinish)
                 }

@@ -3,6 +3,15 @@ import SwiftUI
 struct HowItWorksPage: View {
     let onNext: () -> Void
 
+    // يشغّل دخول البطاقات وحدة ورا الثانية
+    @State private var appeared = false
+
+    private let steps: [(number: String, title: String, icon: String, animation: StepIconAnimation)] = [
+        ("١", "ادفع بـ Apple Pay", "creditcard.fill", .wiggle),
+        ("٢", "ينسجل مصروفك لحاله", "checkmark.circle.fill", .bounce),
+        ("٣", "وفّر، ونخلتك تكبر", "tree", .breathe)
+    ]
+
     var body: some View {
         VStack(spacing: 0) {
             Text("كيف تشتغل؟")
@@ -15,11 +24,23 @@ struct HowItWorksPage: View {
                 .padding(.top, 8)
 
             VStack(spacing: 16) {
-                StepCard(number: "١", title: "ادفع بـ Apple Pay", icon: "creditcard.fill")
-                StepCard(number: "٢", title: "ينسجل مصروفك لحاله", icon: "checkmark.circle.fill")
-                StepCard(number: "٣", title: "وفّر، ونخلتك تكبر", icon: "tree")
+                ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                    StepCard(
+                        number: step.number,
+                        title: step.title,
+                        icon: step.icon,
+                        iconAnimation: step.animation
+                    )
+                    .opacity(appeared ? 1 : 0)
+                    .offset(y: appeared ? 0 : 24)
+                    .animation(
+                        .spring(duration: 0.5, bounce: 0.3).delay(Double(index) * 0.15),
+                        value: appeared
+                    )
+                }
             }
             .padding(.top, 32)
+            .onAppear { appeared = true }
 
             HStack(spacing: 6) {
                 Image(systemName: "lock.fill")
@@ -40,7 +61,7 @@ struct HowItWorksPage: View {
         .padding(.top, 40)
         .padding(.bottom, 60)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.appBackground)
+        .background(AppGradientBackground())
     }
 }
 

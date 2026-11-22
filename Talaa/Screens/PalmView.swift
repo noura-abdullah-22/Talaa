@@ -1,5 +1,6 @@
 
 import SwiftUI
+import SwiftData
 
 // MARK: - Brand Colors
 
@@ -137,19 +138,73 @@ private enum TalMood: String, CaseIterable {
 
 struct PalmView: View {
 
-    @AppStorage("tal_goal_amount")
+    @AppStorage(BudgetKeys.goalAmount)
     private var goalAmount = 2000.0
 
-    private let savedToday = 360.0
-    private let spentToday = 200.0
+    @AppStorage(BudgetKeys.dailyBudget)
+    private var dailyBudgetText = ""
 
-    @State private var mood: TalMood = .normal
+    @AppStorage(BudgetKeys.incomeDay)
+    private var incomeDay = 0
+
+    @Query private var expenses: [Expense]
+
+    // حالة يختارها المحاكي للمعاينة فقط (الضغطة الطويلة). nil = الحالة الحقيقية
+    @State private var previewMood: TalMood?
     @State private var showSimulator = false
     @State private var showGoalEditor = false
 
+    private var dailyBudget: Double { Fmt.parse(dailyBudgetText) ?? 0 }
+
+    // مجموع المصاريف داخل مدة معيّنة
+    private func spent(in interval: DateInterval) -> Double {
+        expenses
+            .filter { interval.contains($0.date) }
+            .reduce(0) { $0 + $1.amount }
+    }
+
+    private var spentToday: Double {
+        guard let today = Calendar.current.dateInterval(of: .day, for: .now) else { return 0 }
+        return spent(in: today)
+    }
+
+    // اللي باقي من ميزانية اليوم
+    private var savedToday: Double { max(dailyBudget - spentToday, 0) }
+
+    // التوفير من بداية الشهر المالي (من يوم الدخل)
+    // = (الميزانية اليومية × الأيام اللي مرت) - مصاريف الشهر
+    private var savedThisMonth: Double {
+        let month = BudgetPeriod.currentMonth(incomeDay: incomeDay)
+        let days = BudgetPeriod.daysElapsed(incomeDay: incomeDay)
+        return max(dailyBudget * Double(days) - spent(in: month), 0)
+    }
+
     private var progress: Double {
         guard goalAmount > 0 else { return 0 }
-        return min(max(savedToday / goalAmount, 0), 1)
+        return min(max(savedThisMonth / goalAmount, 0), 1)
+    }
+
+    // حالة النخلة الحقيقية حسب مصاريف اليوم والتقدم نحو الهدف
+    private var actualMood: TalMood {
+        guard dailyBudget > 0 else { return .small }   // ما فيه ميزانية لسه
+
+        let ratio = spentToday / dailyBudget
+        switch ratio {
+        case 1.5...:   return .wilted    // صرف أكثر من مرة ونص الميزانية
+        case 1.0...:   return .annoyed   // تعدّى الميزانية
+        case 0.8...:   return .tired     // قرّب يخلص الميزانية
+        default:
+            if progress >= 0.75 { return .blooming }
+            if progress >= 0.3 { return .growing }
+            return .normal
+        }
+    }
+
+    private var mood: TalMood { previewMood ?? actualMood }
+
+    // المحاكي يكتب في previewMood
+    private var moodBinding: Binding<TalMood> {
+        Binding(get: { mood }, set: { previewMood = $0 })
     }
 
     var body: some View {
@@ -228,8 +283,10 @@ struct PalmView: View {
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
+        // لما نرجع للشاشة نرجع للحالة الحقيقية
+        .onDisappear { previewMood = nil }
         .sheet(isPresented: $showSimulator) {
-            TalMoodPicker(selectedMood: $mood)
+            TalMoodPicker(selectedMood: moodBinding)
                 .presentationDetents([.medium, .large])
         }
         .sheet(isPresented: $showGoalEditor) {
@@ -660,6 +717,7 @@ private struct TalMoodPicker: View {
 
 #Preview {
     PalmView()
+        .modelContainer(for: Expense.self, inMemory: true)
         .safeAreaInset(edge: .bottom) { AppTabBar(selected: .constant(1)) }
         .environment(\.layoutDirection, .rightToLeft)
 }

@@ -82,7 +82,7 @@ struct ActivationPage: View {
         .padding(.top, 40)
         .padding(.bottom, 60)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.appBackground)
+        .background(AppGradientBackground())
     }
 }
 

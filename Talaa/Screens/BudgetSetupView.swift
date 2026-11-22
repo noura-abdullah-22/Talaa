@@ -28,12 +28,7 @@ struct BudgetSetupView: View {
 
     var body: some View {
         ZStack {
-            Color(
-                red: 247 / 255,
-                green: 249 / 255,
-                blue: 247 / 255
-            )
-            .ignoresSafeArea()
+            AppGradientBackground()
 
             VStack(spacing: 0) {
                 ScrollView {

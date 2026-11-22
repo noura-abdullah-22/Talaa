@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import Charts   // يتطلب iOS 17 أو أحدث
 
 // MARK: - Colors
@@ -33,14 +34,66 @@ struct ExpenseGuideView: View {
     @State private var showRangeSheet = false
     @State private var startDate = Date()
     @State private var endDate = Date()
-    // ترتيب القطع في الدائرة (يبدأ من الأعلى باتجاه عقارب الساعة)
-    private let chartData: [ExpenseCategory] = [
-        .init(name: "المنزل",             amount: 1200, color: .darkGreen),
-        .init(name: "اخرى",               amount: 500,  color: .otherLime),
-        .init(name: "التسوق",             amount: 600,  color: .shopBrown),
-        .init(name: "الاكل",              amount: 500,  color: .foodOlive),
-        .init(name: "البطاقة الائتمانية", amount: 200,  color: .cardLight)
+    @State private var showEditBudget = false
+
+    // كل المصاريف المحفوظة (من الـ Shortcut ومن المدفوعات الإضافية)
+    @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
+
+    // بيانات الميزانية المحفوظة
+    @AppStorage(BudgetKeys.monthlyIncome) private var monthlyIncome = ""
+    @AppStorage(BudgetKeys.incomeDay) private var incomeDay = 0
+    @AppStorage(BudgetKeys.dailyBudget) private var dailyBudget = ""
+    @AppStorage(BudgetKeys.goalAmount) private var goalAmount = 2000.0
+
+    // هدف الادخار مخزن كرقم (تستخدمه النخلة)، وشاشة التعديل تتعامل مع نص
+    private var savingsGoalText: Binding<String> {
+        Binding(
+            get: { goalAmount > 0 ? Fmt.amount(goalAmount) : "" },
+            set: { goalAmount = Fmt.parse($0) ?? goalAmount }
+        )
+    }
+
+    // المصاريف داخل المدة المختارة
+    private var filteredExpenses: [Expense] {
+        let cal = Calendar.current
+        let now = Date()
+        let interval: DateInterval
+        if isCustomRange {
+            let start = cal.startOfDay(for: startDate)
+            let end = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: endDate)) ?? endDate
+            interval = DateInterval(start: start, end: end)
+        } else {
+            switch selectedPeriod {
+            case .today:
+                interval = cal.dateInterval(of: .day, for: now) ?? DateInterval(start: now, duration: 0)
+            case .week:
+                interval = cal.dateInterval(of: .weekOfYear, for: now) ?? DateInterval(start: now, duration: 0)
+            case .month:
+                // الشهر يبدأ من يوم استلام الدخل
+                interval = BudgetPeriod.currentMonth(incomeDay: incomeDay, now: now, calendar: cal)
+            }
+        }
+        return expenses.filter { interval.contains($0.date) }
+    }
+
+    private static let categoryColors: [SpendingCategory: Color] = [
+        .home: .darkGreen, .other: .otherLime, .shopping: .shopBrown,
+        .food: .foodOlive, .card: .cardLight
     ]
+
+    // ترتيب القطع في الدائرة (يبدأ من الأعلى باتجاه عقارب الساعة)
+    private var chartData: [ExpenseCategory] {
+        let order: [SpendingCategory] = [.home, .other, .shopping, .food, .card]
+        let sums = Dictionary(grouping: filteredExpenses) { $0.category }
+            .mapValues { $0.reduce(0) { $0 + $1.amount } }
+        return order.map { cat in
+            ExpenseCategory(
+                name: cat.rawValue,
+                amount: sums[cat.rawValue] ?? 0,
+                color: Self.categoryColors[cat] ?? .otherLime
+            )
+        }
+    }
 
     // ترتيب القائمة كما في التصميم
     private var legendData: [ExpenseCategory] {
@@ -50,7 +103,7 @@ struct ExpenseGuideView: View {
     }
 
     private var total: Double { chartData.reduce(0) { $0 + $1.amount } }
-    private let operationsCount = 52
+    private var operationsCount: Int { filteredExpenses.count }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,7 +114,7 @@ struct ExpenseGuideView: View {
             Spacer(minLength: 16)
             statCards
         }
-        .background(Color.appBackground.ignoresSafeArea())
+        .background(AppGradientBackground())
         .environment(\.layoutDirection, .rightToLeft)
     }
 
@@ -73,7 +126,7 @@ struct ExpenseGuideView: View {
                 .foregroundColor(Color(red: 0.06, green: 0.09, blue: 0.16))
             Spacer()
             Button {
-                // TODO: الإعدادات
+                showEditBudget = true
             } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 24, weight: .regular))
@@ -82,6 +135,14 @@ struct ExpenseGuideView: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 20)
+        .fullScreenCover(isPresented: $showEditBudget) {
+            EditBudgetView(
+                savedIncome: $monthlyIncome,
+                savedDay: $incomeDay,
+                savedDailyBudget: $dailyBudget,
+                savedSavingsGoal: savingsGoalText
+            )
+        }
     }
 
     // MARK: Filter chips
@@ -161,7 +222,7 @@ struct ExpenseGuideView: View {
 
     // MARK: Pie Chart
     private var pieChart: some View {
-        Chart(chartData) { item in
+        Chart(chartData.filter { $0.amount > 0 }) { item in
             SectorMark(
                 angle: .value("المبلغ", item.amount),
                 angularInset: 1.5
@@ -169,6 +230,12 @@ struct ExpenseGuideView: View {
             .foregroundStyle(item.color)
         }
         .chartLegend(.hidden)
+        // دائرة رمادية لما ما فيه مصاريف في المدة المختارة
+        .background {
+            if total == 0 {
+                Circle().fill(Color.black.opacity(0.06))
+            }
+        }
         .environment(\.layoutDirection, .leftToRight)   // يمنع قلب الدائرة بسبب RTL
         .frame(width: 190, height: 190)
         .padding(.top, 58)
@@ -229,7 +296,7 @@ struct ExpenseGuideView: View {
                         .foregroundColor(.white)
                     Text("عملية مالية")
                         .font(.system(size: 13))
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundColor(.white)
                 }
             }
             .statCardStyle()
@@ -270,5 +337,6 @@ private extension View {
 }
 #Preview {
     ExpenseGuideView()
+        .modelContainer(for: Expense.self, inMemory: true)
         .safeAreaInset(edge: .bottom) { AppTabBar(selected: .constant(0)) }
 }
