@@ -4,6 +4,7 @@ import SwiftUI
 // MARK: - Brand Colors
 
 private enum SimulatorColors {
+
     static let green = Color(
         red: 21.0 / 255,
         green: 67.0 / 255,
@@ -26,6 +27,7 @@ private enum SimulatorColors {
 // MARK: - Palm States
 
 private enum SimulatorMood: String, CaseIterable {
+
     case small
     case normal
     case growing
@@ -76,21 +78,21 @@ struct PalmSimulatorView: View {
 
     @State private var selectedMood: SimulatorMood = .normal
 
-    private let columns = [
-        GridItem(.flexible(), spacing: 12),
-        GridItem(.flexible(), spacing: 12)
-    ]
-
     var body: some View {
+
         ZStack {
+
+            // Animated Background
 
             SimulatorAnimatedBackground()
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
+
                 VStack(spacing: 0) {
 
-                    // Header
+                    // MARK: - Header
+
                     Text("محاكي حالات النخلة")
                         .font(.system(size: 25, weight: .bold))
                         .foregroundStyle(SimulatorColors.green)
@@ -111,7 +113,8 @@ struct PalmSimulatorView: View {
                         )
                         .padding(.top, 8)
 
-                    // Large animated palm
+                    // MARK: - Large Animated Palm
+
                     SimulatorAnimatedPalm(
                         mood: selectedMood
                     )
@@ -119,23 +122,29 @@ struct PalmSimulatorView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 10)
 
-                    // Encouraging message
+                    // MARK: - Mood Message
+
                     Text(selectedMood.message)
-                        .font(.system(
-                            size: 16,
-                            weight: .semibold
-                        ))
+                        .font(
+                            .system(
+                                size: 16,
+                                weight: .semibold
+                            )
+                        )
                         .foregroundStyle(SimulatorColors.green)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 4)
 
-                    // Mood title
+                    // MARK: - Mood Title
+
                     Text(selectedMood.title)
-                        .font(.system(
-                            size: 14,
-                            weight: .medium
-                        ))
+                        .font(
+                            .system(
+                                size: 14,
+                                weight: .medium
+                            )
+                        )
                         .foregroundStyle(SimulatorColors.green)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 9)
@@ -147,7 +156,8 @@ struct PalmSimulatorView: View {
                         }
                         .padding(.top, 14)
 
-                    // Divider
+                    // MARK: - Divider
+
                     Rectangle()
                         .fill(
                             SimulatorColors.green.opacity(0.12)
@@ -155,73 +165,129 @@ struct PalmSimulatorView: View {
                         .frame(height: 1)
                         .padding(.vertical, 22)
 
-                    // All seven states
-                    LazyVGrid(
-                        columns: columns,
-                        spacing: 12
+                    // MARK: - Horizontal Character Scroll
+
+                    Text("استكشف شخصيات نخلتك")
+                        .font(
+                            .system(
+                                size: 18,
+                                weight: .bold
+                            )
+                        )
+                        .foregroundStyle(SimulatorColors.green)
+                        .frame(
+                            maxWidth: .infinity,
+                            alignment: .leading
+                        )
+                        .padding(.bottom, 16)
+
+                    ScrollView(
+                        .horizontal,
+                        showsIndicators: false
                     ) {
-                        ForEach(
-                            SimulatorMood.allCases,
-                            id: \.self
-                        ) { mood in
 
-                            Button {
-                                withAnimation(
-                                    .easeInOut(duration: 0.25)
-                                ) {
-                                    selectedMood = mood
-                                }
-                            } label: {
-                                VStack(spacing: 10) {
+                        HStack(spacing: 12) {
 
-                                    Image(mood.imageName)
-                                        .resizable()
-                                        .scaledToFit()
-                                        .frame(height: 115)
+                            ForEach(
+                                SimulatorMood.allCases,
+                                id: \.self
+                            ) { mood in
 
-                                    Text(mood.title)
-                                        .font(.system(
-                                            size: 14,
-                                            weight: .semibold
-                                        ))
-                                        .foregroundStyle(
-                                            SimulatorColors.green
+                                Button {
+
+                                    withAnimation(
+                                        .easeInOut(duration: 0.25)
+                                    ) {
+                                        selectedMood = mood
+                                    }
+
+                                } label: {
+
+                                    VStack(spacing: 10) {
+
+                                        Image(mood.imageName)
+                                            .resizable()
+                                            .scaledToFit()
+                                            .frame(
+                                                width: 105,
+                                                height: 115
+                                            )
+
+                                        Text(mood.title)
+                                            .font(
+                                                .system(
+                                                    size: 14,
+                                                    weight: .semibold
+                                                )
+                                            )
+                                            .foregroundStyle(
+                                                SimulatorColors.green
+                                            )
+                                    }
+                                    .frame(width: 125)
+                                    .padding(.vertical, 14)
+                                    .background {
+
+                                        RoundedRectangle(
+                                            cornerRadius: 18
                                         )
+                                        .fill(
+                                            selectedMood == mood
+                                            ? SimulatorColors.lime.opacity(0.45)
+                                            : .white.opacity(0.93)
+                                        )
+                                    }
+                                    .overlay {
+
+                                        RoundedRectangle(
+                                            cornerRadius: 18
+                                        )
+                                        .stroke(
+                                            selectedMood == mood
+                                            ? SimulatorColors.green
+                                            : .clear,
+                                            lineWidth: 1.5
+                                        )
+                                    }
                                 }
-                                .frame(maxWidth: .infinity)
-                                .padding(14)
-                                .background {
-                                    RoundedRectangle(
-                                        cornerRadius: 18
-                                    )
-                                    .fill(
-                                        selectedMood == mood
-                                        ? SimulatorColors.lime.opacity(0.45)
-                                        : .white.opacity(0.93)
-                                    )
-                                }
-                                .overlay {
-                                    RoundedRectangle(
-                                        cornerRadius: 18
-                                    )
-                                    .stroke(
-                                        selectedMood == mood
-                                        ? SimulatorColors.green
-                                        : .clear,
-                                        lineWidth: 1.5
-                                    )
-                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(
+                                    "حالة النخلة: \(mood.title)"
+                                )
+                                .accessibilityAddTraits(
+                                    selectedMood == mood
+                                    ? [.isSelected]
+                                    : []
+                                )
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.vertical, 4)
                     }
+
+                    // MARK: - Scroll Hint
+
+                    HStack(spacing: 6) {
+
+                        Image(systemName: "hand.draw")
+                            .font(.system(size: 13))
+
+                        Text("اسحب لاستكشاف باقي الشخصيات")
+                            .font(.system(size: 12))
+                    }
+                    .foregroundStyle(
+                        SimulatorColors.green.opacity(0.6)
+                    )
+                    .padding(.top, 14)
 
                     Spacer(minLength: 30)
                 }
                 .padding(.horizontal, 16)
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .environment(
+            \.layoutDirection,
+            .rightToLeft
+        )
     }
 }
 
@@ -235,6 +301,7 @@ private struct SimulatorAnimatedPalm: View {
     private var reduceMotion
 
     var body: some View {
+
         TimelineView(
             .animation(
                 minimumInterval: 1.0 / 30.0,
@@ -253,7 +320,9 @@ private struct SimulatorAnimatedPalm: View {
                     .scaledToFit()
                     .frame(height: 290)
                     .rotationEffect(
-                        .degrees(sin(time * 1.2) * 2.2),
+                        .degrees(
+                            sin(time * 1.2) * 2.2
+                        ),
                         anchor: .bottom
                     )
                     .offset(
@@ -262,13 +331,18 @@ private struct SimulatorAnimatedPalm: View {
                     .id(mood)
                     .transition(.opacity)
 
+                // Original sparkle effects
+
                 if mood == .growing ||
-                   mood == .blooming {
+                    mood == .blooming {
 
                     Image("sparkle_01")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 38, height: 38)
+                        .frame(
+                            width: 38,
+                            height: 38
+                        )
                         .offset(
                             x: -105,
                             y: -90 + sin(time * 2) * 8
@@ -277,7 +351,10 @@ private struct SimulatorAnimatedPalm: View {
                     Image("sparkle_02")
                         .resizable()
                         .scaledToFit()
-                        .frame(width: 30, height: 30)
+                        .frame(
+                            width: 30,
+                            height: 30
+                        )
                         .offset(
                             x: 110,
                             y: -55 + cos(time * 2) * 8
@@ -300,7 +377,9 @@ private struct SimulatorAnimatedBackground: View {
     private var reduceMotion
 
     var body: some View {
+
         GeometryReader { geometry in
+
             TimelineView(
                 .animation(
                     minimumInterval: 1.0 / 20.0,
@@ -313,6 +392,7 @@ private struct SimulatorAnimatedBackground: View {
                     : timeline.date.timeIntervalSinceReferenceDate
 
                 ZStack {
+
                     SimulatorColors.cream
 
                     glow(
@@ -358,6 +438,7 @@ private struct SimulatorAnimatedBackground: View {
         color: Color,
         size: CGFloat
     ) -> some View {
+
         Circle()
             .fill(
                 RadialGradient(
@@ -371,7 +452,10 @@ private struct SimulatorAnimatedBackground: View {
                     endRadius: size / 2
                 )
             )
-            .frame(width: size, height: size)
+            .frame(
+                width: size,
+                height: size
+            )
     }
 }
 
@@ -380,3 +464,4 @@ private struct SimulatorAnimatedBackground: View {
 #Preview {
     PalmSimulatorView()
 }
+

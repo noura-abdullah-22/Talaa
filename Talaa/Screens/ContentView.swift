@@ -7,8 +7,6 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
-            Color.appBackground.ignoresSafeArea()
-
             switch selectedTab {
             case 0:
                 ExpenseGuideView()
@@ -28,5 +26,8 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    ZStack {
+        TalAnimatedBackground()
+        ContentView()
+    }
 }
