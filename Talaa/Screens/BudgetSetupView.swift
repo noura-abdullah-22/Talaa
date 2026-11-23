@@ -127,6 +127,7 @@ struct BudgetSetupView: View {
                                     Text("تاريخ استلام الدخل")
                                 }
                                 .pickerStyle(.menu)
+                                .fixedSize()
                                 .labelsHidden()
                                 .tint(incomeDay == 0 ? inputGray : filledGreen)
 

@@ -123,6 +123,7 @@ struct EditBudgetView: View {
                                     Text("تاريخ استلام الدخل")
                                 }
                                 .pickerStyle(.menu)
+                                .fixedSize()
                                 .labelsHidden()
                                 .tint(olive)
 
