@@ -7,6 +7,28 @@ struct BudgetSetupView: View {
     @Binding var savingsGoal: String
 
     var onNext: () -> Void = {}
+    
+    // آخر رقم حسبناه تلقائي، عشان نعرف إذا المستخدم غيّره بنفسه
+    @State private var lastSuggestion = ""
+
+    // (الدخل − الهدف) ÷ أيام الشهر المالي
+    private var suggestedDaily: String? {
+        guard let income = Fmt.parse(monthlyIncome), income > 0 else { return nil }
+        let goal = Fmt.parse(savingsGoal) ?? 0
+        let month = BudgetPeriod.currentMonth(incomeDay: incomeDay)
+        let days = max(Calendar.current.dateComponents([.day], from: month.start, to: month.end).day ?? 30, 1)
+        let daily = max((income - goal) / Double(days), 0)
+        return Fmt.amount(daily.rounded(.down))
+    }
+
+    private func updateSuggestion() {
+        guard let suggestion = suggestedDaily else { return }
+        // نعبّيها بس إذا فاضية أو فيها رقمنا القديم
+        if dailyBudget.isEmpty || dailyBudget == lastSuggestion {
+            dailyBudget = suggestion
+        }
+        lastSuggestion = suggestion
+    }
 
     private let olive = Color(
         red: 80 / 255,
@@ -116,35 +138,6 @@ struct BudgetSetupView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("الميزانيه اليوميه")
-                                .font(.subheadline)
-                                .bold()
-
-                            Divider()
-
-                            HStack {
-                                TextField(
-                                    "",
-                                    text: $dailyBudget,
-                                    prompt: Text("حدد المبلغ")
-                                        .foregroundColor(inputGray)
-                                )
-                                .keyboardType(.decimalPad)
-                                .arabicDigits($dailyBudget)
-                                .foregroundColor(inputColor(dailyBudget))
-                                .environment(\.layoutDirection, .leftToRight)
-                                .multilineTextAlignment(.trailing)
-
-                                Image("SaudiRiyal")
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 24, height: 24)
-                                    .foregroundColor(inputColor(dailyBudget))
-                            }
-                        }
-
-                        VStack(alignment: .leading, spacing: 12) {
                             Text("هدف الادخار الشهري")
                                 .font(.subheadline)
                                 .bold()
@@ -172,6 +165,39 @@ struct BudgetSetupView: View {
                                     .foregroundColor(inputColor(savingsGoal))
                             }
                         }
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("الميزانيه اليوميه")
+                                .font(.subheadline)
+                                .bold()
+                            
+
+                            Divider()
+
+                            HStack {
+                                TextField(
+                                    "",
+                                    text: $dailyBudget,
+                                    prompt: Text("حدد المبلغ")
+                                        .foregroundColor(inputGray)
+                                )
+                                .keyboardType(.decimalPad)
+                                .arabicDigits($dailyBudget)
+                                .foregroundColor(inputColor(dailyBudget))
+                                .environment(\.layoutDirection, .leftToRight)
+                                .multilineTextAlignment(.trailing)
+
+                                Image("SaudiRiyal")
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 24, height: 24)
+                                    .foregroundColor(inputColor(dailyBudget))
+                            }
+                            Text("حسبناها لك من دخلك وهدفك، وتقدر تغيّرها")
+                                .font(.caption)
+                                .foregroundColor(inputGray)
+                        }
                     }
                     .padding(.top, 60)
                 }
@@ -198,6 +224,10 @@ struct BudgetSetupView: View {
             .foregroundColor(olive)
         }
         .environment(\.layoutDirection, .rightToLeft)
+        
+        .onChange(of: monthlyIncome) { updateSuggestion() }
+        .onChange(of: savingsGoal) { updateSuggestion() }
+        .onChange(of: incomeDay) { updateSuggestion() }
     }
 }
 

@@ -7,6 +7,7 @@ enum BudgetKeys {
     static let incomeDay     = "tal_income_day"
     static let dailyBudget   = "tal_daily_budget"
     static let goalAmount    = "tal_goal_amount"   // نفس المفتاح اللي تستخدمه شاشة النخلة
+    static let trackingStart = "tal_tracking_start" // تاريخ بداية استخدام التطبيق (عشان التوفير يبدأ منه)
 }
 
 // الشهر المالي: يبدأ من يوم استلام الدخل بدل أول الشهر

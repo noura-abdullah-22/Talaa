@@ -8,6 +8,8 @@ struct MyApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                // التطبيق دايم على الوضع الفاتح، حتى لو الجوال على الداكن
+                .preferredColorScheme(.light)
         }
         .modelContainer(DataStore.container)
     }

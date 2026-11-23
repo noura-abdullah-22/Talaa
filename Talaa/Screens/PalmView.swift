@@ -340,13 +340,16 @@ private struct TalAnimatedPalm: View {
 struct PalmView: View {
 
     @AppStorage(BudgetKeys.goalAmount)
-    private var goalAmount = 2000.0
+    private var goalAmount = 0.0
 
     @AppStorage(BudgetKeys.dailyBudget)
     private var dailyBudgetText = ""
 
     @AppStorage(BudgetKeys.incomeDay)
     private var incomeDay = 0
+    
+    @AppStorage(BudgetKeys.trackingStart)
+    private var trackingStart = 0.0
 
     // المصاريف الحقيقية (من الـ Shortcut والمدفوعات الإضافية)
     @Query private var expenses: [Expense]
@@ -354,7 +357,6 @@ struct PalmView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var showGoalEditor = false
-    @State private var editingExpense: Expense?
 
     private var dailyBudget: Double { Fmt.parse(dailyBudgetText) ?? 0 }
 
@@ -375,11 +377,26 @@ struct PalmView: View {
     // = (الميزانية اليومية × الأيام اللي مرت) - كل الخصومات
     // أي مصروف جديد ينخصم منه مباشرة
     private var savedThisMonth: Double {
-        let days = BudgetPeriod.daysElapsed(incomeDay: incomeDay)
-        return max(dailyBudget * Double(days) - spentThisMonth, 0)
-    }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let monthStart = BudgetPeriod.currentMonth(incomeDay: incomeDay).start
 
-    // حالة النخلة بحاسبة لمى، بالأرقام الحقيقية
+        // التوفير يبدأ من يوم دخول الميزانية، مو من يوم الراتب
+        let joined = trackingStart > 0
+            ? calendar.startOfDay(for: Date(timeIntervalSince1970: trackingStart))
+            : today
+        let start = max(monthStart, joined)
+
+        // الأيام من البداية لين اليوم (اليوم نفسه ينحسب)
+        let days = (calendar.dateComponents([.day], from: start, to: today).day ?? 0) + 1
+
+        // كل مصروف ينخصم على طول
+        let spentSinceStart = monthExpenses
+            .filter { $0.date >= start }
+            .reduce(0) { $0 + $1.amount }
+
+        return max(dailyBudget * Double(days) - spentSinceStart, 0)
+    }    // حالة النخلة بحاسبة لمى، بالأرقام الحقيقية
     private var mood: TalMood {
         TalMoodCalculator.calculate(
             saved: savedThisMonth,
@@ -448,9 +465,6 @@ struct PalmView: View {
                     goalCard
                         .padding(.top, 18)
 
-                    deductionsCard
-                        .padding(.top, 18)
-
                     Spacer(minLength: 20)
                 }
                 .padding(.horizontal, 16)
@@ -469,96 +483,6 @@ struct PalmView: View {
             TalGoalEditor(goalAmount: $goalAmount)
                 .presentationDetents([.medium])
         }
-        // نافذة تعديل الخصم (نفس نافذة السجل)
-        .blur(radius: editingExpense != nil ? 10 : 0)
-        .overlay {
-            if let expense = editingExpense {
-                ZStack {
-                    Color.white.opacity(0.25)
-                        .ignoresSafeArea()
-                        .onTapGesture { editingExpense = nil }
-
-                    AddPaymentView(editing: expense) { editingExpense = nil }
-                        .id(expense.persistentModelID)
-                }
-                .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: 0.2), value: editingExpense != nil)
-    }
-
-    // MARK: - Deductions Card
-
-    // كل مصروف ينضاف هنا كخصم، والضغطة المطوّلة تعدّل أو تحذف
-    private var deductionsCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("الخصومات :")
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(TalStyle.green)
-
-            if monthExpenses.isEmpty {
-                Text("ما فيه خصومات هالشهر 🌴")
-                    .font(.system(size: 14))
-                    .foregroundStyle(TalStyle.green.opacity(0.6))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 8)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(monthExpenses.enumerated()), id: \.element.persistentModelID) { index, expense in
-                        deductionRow(expense)
-                            .contentShape(Rectangle())
-                            .contextMenu {
-                                Button {
-                                    editingExpense = expense
-                                } label: {
-                                    Label("تعديل", systemImage: "pencil")
-                                }
-                                Button(role: .destructive) {
-                                    modelContext.delete(expense)
-                                    try? modelContext.save()
-                                } label: {
-                                    Label("حذف", systemImage: "trash")
-                                }
-                            }
-
-                        if index < monthExpenses.count - 1 {
-                            Divider()
-                        }
-                    }
-                }
-            }
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(.white.opacity(0.95))
-        }
-    }
-
-    private func deductionRow(_ expense: Expense) -> some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(expense.merchant)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(TalStyle.green)
-                    .lineLimit(1)
-
-                Text(Fmt.dayMonth(expense.date) + " • " + Fmt.time(expense.date))
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.appSecondaryText)
-            }
-
-            Spacer()
-
-            HStack(spacing: 2) {
-                Text("-")
-                    .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(TalStyle.red)
-                TalMoney(amount: expense.amount, color: TalStyle.red, fontSize: 17)
-            }
-        }
-        .padding(.vertical, 10)
     }
 
     // MARK: - Money Cards
@@ -791,7 +715,7 @@ private struct TalGoalEditor: View {
             .rightToLeft
         )
         .onAppear {
-            amountText = TalDigits.display(goalAmount)
+            amountText = goalAmount > 0 ? TalDigits.display(goalAmount) : ""
         }
     }
 }

@@ -13,6 +13,28 @@ struct EditBudgetView: View {
     @State private var dailyBudget = ""
     @State private var savingsGoal = ""
 
+    // آخر رقم حسبناه تلقائي، عشان نعرف إذا المستخدم غيّره بنفسه
+    @State private var lastSuggestion = ""
+
+    // (الدخل − الهدف) ÷ أيام الشهر المالي
+    private var suggestedDaily: String? {
+        guard let income = Fmt.parse(monthlyIncome), income > 0 else { return nil }
+        let goal = Fmt.parse(savingsGoal) ?? 0
+        let month = BudgetPeriod.currentMonth(incomeDay: incomeDay)
+        let days = max(Calendar.current.dateComponents([.day], from: month.start, to: month.end).day ?? 30, 1)
+        let daily = max((income - goal) / Double(days), 0)
+        return Fmt.amount(daily.rounded(.down))
+    }
+
+    private func updateSuggestion() {
+        guard let suggestion = suggestedDaily else { return }
+        // نعبّيها بس إذا فاضية أو فيها رقمنا القديم
+        if dailyBudget.isEmpty || dailyBudget == lastSuggestion {
+            dailyBudget = suggestion
+        }
+        lastSuggestion = suggestion
+    }
+
     private let olive = Color(
         red: 74 / 255,
         green: 86 / 255,
@@ -112,31 +134,6 @@ struct EditBudgetView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("الميزانيه اليوميه")
-                                .font(.subheadline)
-                                .bold()
-
-                            Divider()
-
-                            HStack {
-                                TextField(
-                                    "حدد المبلغ",
-                                    text: $dailyBudget
-                                )
-                                .keyboardType(.decimalPad)
-                                .arabicDigits($dailyBudget)
-                                .environment(\.layoutDirection, .leftToRight)
-                                .multilineTextAlignment(.trailing)
-
-                                Image("SaudiRiyal")
-                                    .renderingMode(.template)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 24, height: 24)
-                            }
-                        }
-
-                        VStack(alignment: .leading, spacing: 12) {
                             Text("هدف الادخار الشهري")
                                 .font(.subheadline)
                                 .bold()
@@ -159,6 +156,34 @@ struct EditBudgetView: View {
                                     .scaledToFit()
                                     .frame(width: 24, height: 24)
                             }
+                        }
+
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("الميزانيه اليوميه")
+                                .font(.subheadline)
+                                .bold()
+
+                            Divider()
+
+                            HStack {
+                                TextField(
+                                    "حدد المبلغ",
+                                    text: $dailyBudget
+                                )
+                                .keyboardType(.decimalPad)
+                                .arabicDigits($dailyBudget)
+                                .environment(\.layoutDirection, .leftToRight)
+                                .multilineTextAlignment(.trailing)
+
+                                Image("SaudiRiyal")
+                                    .renderingMode(.template)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: 24, height: 24)
+                            }
+                            Text("حسبناها لك من دخلك وهدفك، وتقدر تغيّرها")
+                                .font(.caption)
+                                .opacity(0.7)
                         }
                     }
                     .padding(.top, 24)
@@ -194,7 +219,11 @@ struct EditBudgetView: View {
             incomeDay = savedDay
             dailyBudget = savedDailyBudget
             savingsGoal = savedSavingsGoal
+            lastSuggestion = suggestedDaily ?? ""
         }
+        .onChange(of: monthlyIncome) { updateSuggestion() }
+        .onChange(of: savingsGoal) { updateSuggestion() }
+        .onChange(of: incomeDay) { updateSuggestion() }
     }
 }
 

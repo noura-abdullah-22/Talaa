@@ -43,7 +43,7 @@ struct ExpenseGuideView: View {
     @AppStorage(BudgetKeys.monthlyIncome) private var monthlyIncome = ""
     @AppStorage(BudgetKeys.incomeDay) private var incomeDay = 0
     @AppStorage(BudgetKeys.dailyBudget) private var dailyBudget = ""
-    @AppStorage(BudgetKeys.goalAmount) private var goalAmount = 2000.0
+    @AppStorage(BudgetKeys.goalAmount) private var goalAmount = 0.0
 
     // هدف الادخار مخزن كرقم (تستخدمه النخلة)، وشاشة التعديل تتعامل مع نص
     private var savingsGoalText: Binding<String> {
