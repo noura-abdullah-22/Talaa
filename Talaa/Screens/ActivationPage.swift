@@ -30,9 +30,8 @@ struct ActivationPage: View {
                     number: "١",
                     title: "سوّ الأتمتة",
                     details: [
-                        "افتح Shortcuts ← Automation ← +",
-                        "اختر Wallet وحدد بطاقاتك",
-                        "اختر Run Immediately"
+                        "افتح Shortcuts، وروح لـ Automation",
+                        "اضغط +، واختر Wallet"
                     ],
                     image: "ShortcutsIcon"
                 )
@@ -42,8 +41,8 @@ struct ActivationPage: View {
                         number: "٢",
                         title: "اربطها بالتطبيق",
                         details: [
-                            "اضغط New Blank Automation",
-                            "اختر سجّل مصروف من تطبيقنا"
+                            "ابحث تحت عن طَلع",
+                            "اختر سجّل مصروف"
                         ],
                         icon: "link"
                     )
@@ -55,8 +54,11 @@ struct ActivationPage: View {
                         number: "٣",
                         title: "حدد المعلومات",
                         details: [
-                            "المبلغ ← Amount، المحل ← Merchant",
-                            "اضغط Done"
+                            "اضغط على المبلغ، واختر Select Variable",
+                            "اختر Shortcut Input",
+                            "خلّ النوع Transaction، واختر Amount",
+                            "سوّ نفس الشي للمحل، واختر Merchant",
+                            "طفّ Show When Run"
                         ],
                         icon: "square.and.pencil"
                     )
@@ -66,7 +68,7 @@ struct ActivationPage: View {
             .padding(.top, 32)
 
             if step >= 3 {
-                Text("يبدأ تسجيل عملياتك المدعومة بعد تفعيل التتبع، بدون استيراد عملياتك السابقة")
+                Text("يسجّل مشترياتك اللي تدفعها بالجوال في المحلات، من بعد التفعيل")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.appSecondaryText)
                     .multilineTextAlignment(.center)

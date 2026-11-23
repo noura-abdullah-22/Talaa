@@ -29,8 +29,16 @@ struct StepCard: View {
                 Text(title)
                     .font(.system(size: 17, weight: .bold))
                 ForEach(details, id: \.self) { line in
-                    Text(line)
-                        .font(.system(size: 14))
+                    HStack(alignment: .top, spacing: 6) {
+                        Circle()
+                            .fill(Color.appPrimary)
+                            .frame(width: 4, height: 4)
+                            .padding(.top, 7)
+                        Text(line)
+                            .font(.system(size: 14))
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .foregroundStyle(Color.appPrimary)
